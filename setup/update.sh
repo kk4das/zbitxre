@@ -27,6 +27,17 @@
 # changes of its own that are not on GitHub, it stops and says so, and
 # nothing on the radio is touched: a tester's own work is not overwritten.
 #
+# A branch that follows one on GitHub is pulled from it, and one that
+# follows none, as a radio on main does, is pulled from origin's main. The
+# owner of an sbitx v3 asked for it on 15 December 2026: their radio is a
+# custom build, kept on a branch of their own on their fork, with changes
+# that are for their hardware alone and Farhan's merged into it by hand,
+# and UPDATE pulled the fork's main into that branch. Since the code is
+# written on the same radio, an update also stops, and builds nothing,
+# when a file git keeps has changes not committed, or, on a branch that
+# follows one, when there are commits here not yet on GitHub: the radio
+# runs only what has been pushed.
+#
 # Everything in data/ is the radio's own and not in git: its settings, its
 # hardware's calibration, its logbook. A pull never reaches it.
 #
@@ -138,10 +149,24 @@ else
 		git remote add origin https://github.com/afarhan/zbitxre.git
 		say "no origin; GitHub's is now its origin"
 	fi
+	if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+		failed "changes here not committed; nothing done"
+	fi
 	before=$(git rev-parse --short HEAD)
-	say "at $before; asking GitHub for news"
-	if ! git pull --ff-only --quiet origin main; then
-		failed "the pull failed; nothing changed"
+	following=$(git rev-parse --abbrev-ref '@{u}' 2> /dev/null)
+	if [ -n "$following" ]; then
+		say "at $before; following $following"
+		if ! git pull --ff-only --quiet; then
+			failed "the pull failed; nothing changed"
+		fi
+		if [ "$(git rev-parse HEAD)" != "$(git rev-parse '@{u}')" ]; then
+			failed "commits here not on GitHub; nothing built"
+		fi
+	else
+		say "at $before; asking GitHub for news"
+		if ! git pull --ff-only --quiet origin main; then
+			failed "the pull failed; nothing changed"
+		fi
 	fi
 	if ! git diff --quiet "$before" HEAD -- setup/update.sh; then
 		words="--pulled-from=$before"
