@@ -40,6 +40,7 @@
 #define FOLDER_ROOM 64
 #define NAME_ROOM 512
 #define SAVING_TAKES_MS 3000
+#define DRIVE_WAITED_MS 10000
 
 static int checks_failed;
 static double test_ms = 1000;
@@ -89,12 +90,16 @@ long audio_play_underruns(void) { return 0; }
 
 // the drive, which can be made to stall and to be full
 static atomic_int is_drive_stalled;
+static atomic_int is_writer_held;
 static atomic_int is_drive_full_now;
 
 int fdatasync(int file) {
 	(void)file;
-	while (atomic_load(&is_drive_stalled))
+	while (atomic_load(&is_drive_stalled)) {
+		atomic_store(&is_writer_held, 1);
 		usleep(1000);
+	}
+	atomic_store(&is_writer_held, 0);
 	return 0;
 }
 
@@ -563,6 +568,11 @@ static void a_drive_that_stalls(void) {
 	set("RECORD", "ON");
 	atomic_store(&is_drive_stalled, 1);
 	run(5.5);
+	// the sound here goes by faster than it would, and the real drive under
+	// the test may be slow: the recorder's thread is waited for
+	for (i = 0; i < DRIVE_WAITED_MS && !atomic_load(&is_writer_held); i++)
+		usleep(1000);
+	expect(atomic_load(&is_writer_held), "holds up the thread that writes");
 	for (i = 0; i < 6 * 94; i++)
 		one_block();
 	expect(recorder_samples_lost() == 0, "for six seconds loses nothing");
@@ -579,8 +589,10 @@ static void a_drive_that_stalls(void) {
 	atomic_store(&is_drive_full_now, 1);
 	last_said[0] = 0;
 	run(6);
-	wait_for_the_drive();
-	run(0.2);
+	for (i = 0; i < DRIVE_WAITED_MS && is("RECORD", "ON"); i++) {
+		usleep(1000);
+		recorder_poll((long)test_ms);
+	}
 	expect(is("RECORD", "OFF") && last_said[0] != 0, "a full one ends the recording, and is told");
 	atomic_store(&is_drive_full_now, 0);
 }
