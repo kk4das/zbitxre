@@ -1,0 +1,69 @@
+# KK4DAS's build of zbitxre
+
+This is Farhan's zbitxre with some additions, for the sBitx v3. Most have been
+offered to him as [pull requests](https://github.com/afarhan/zbitxre/pulls).
+Until he has decided on them, you can use them from here.
+
+It is not Farhan's release. **If something goes wrong with it, tell KK4DAS,
+not Farhan.**
+
+## What it adds
+
+- **Recording a contact**, both sides in one file, with RECORD.
+- **A voice clip**: record it, hear it, and transmit it, with the three CLIP
+  buttons beside RX.
+- **DX cluster spots** in a tab beside the controls: tap one to tune to it. It
+  is off until you choose a cluster.
+- **RADE2 on USB on every band**, as FreeDV 3.0 has it.
+- **RADE1, RADE2 and VOIP keep hearing** when you tune across 10 MHz.
+- **The crystal's calibration**, `[tcxo] cal` in `hw_settings.ini`, is used.
+
+The buttons and settings are in the [manual](manual/02-modes-and-settings.md).
+
+## What you need
+
+An **sBitx v3 that already runs Farhan's zbitxre**. If yours does not yet,
+install his first, from [his page](https://my.sbitx.net/upgrade). This build has not
+been tried on a zBitx, and the installer will not put it on one.
+
+## Install it
+
+Open a terminal on the radio while it is receiving, and paste:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kk4das/zbitxre/kk4das-release/setup/kk4das_build.sh | bash
+```
+
+It checks the radio, says what it will do, and asks before it changes
+anything. Building takes several minutes. When it says it is done, close the
+radio program and start it again.
+
+After that, **SET**, then **UPDATE** brings this build's updates.
+
+## Go back to Farhan's
+
+```bash
+~/zbitxre/setup/kk4das_build.sh --back
+```
+
+Then close the radio program and start it again. UPDATE brings Farhan's
+updates again.
+
+Your settings, calibration and logbook stay, both ways. A copy of the
+settings and the calibration from before is kept in
+`~/zbitxre/data/before_kk4das`.
+
+## Check these first
+
+- **Your frequency.** If your `hw_settings.ini` has a `[tcxo] cal`, this build
+  uses it, and your frequency may move a little. Compare it with WWV.
+- **Your microphone.** If CLIP REC records only hiss, your microphone's
+  amplifier may have power only while transmitting. Holding the PTT does not
+  help, because the radio stays in receive while it records.
+- **Your first clip.** Send it into a dummy load.
+
+## What has been tried
+
+It is in use on one radio, KK4DAS's own sBitx v3, on a Raspberry Pi 4. There
+have been contacts in SSB and RADE2, with the clip sent in both, and spots
+from the VE7CC cluster. RADE1 has not been tried in a contact.
