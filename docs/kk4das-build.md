@@ -5,7 +5,9 @@ offered to him as [pull requests](https://github.com/afarhan/zbitxre/pulls).
 Until he has decided on them, you can use them from here.
 
 It is not Farhan's release. **If something goes wrong with it, tell KK4DAS,
-not Farhan.**
+not Farhan**, by opening an [issue](https://github.com/kk4das/zbitxre/issues).
+Say what you did, what happened, and the mode and band you were on. Never post
+your radio key.
 
 ## What it adds
 
