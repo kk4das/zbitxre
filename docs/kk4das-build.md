@@ -1,7 +1,7 @@
 # KK4DAS's build of zbitxre
 
-This is Farhan's zbitxre with some additions, for the sBitx v3. Most have been
-offered to him as [pull requests](https://github.com/afarhan/zbitxre/pulls).
+This is Farhan's zbitxre with some additions, for the sBitx v3, and for
+the zBitx to try. Most have been offered to him as [pull requests](https://github.com/afarhan/zbitxre/pulls).
 Until he has decided on them, you can use them from here.
 
 It is not Farhan's release. **If something goes wrong with it, tell KK4DAS,
@@ -24,9 +24,20 @@ The buttons and settings are in the [manual](manual/02-modes-and-settings.md).
 
 ## What you need
 
-An **sBitx v3 that already runs Farhan's zbitxre**. If yours does not yet,
-install his first, from [his page](https://my.sbitx.net/upgrade). This build has not
-been tried on a zBitx, and the installer will not put it on one.
+An **sBitx v3 or a zBitx that already runs Farhan's zbitxre**. If yours does not yet,
+install his first, from [his page](https://my.sbitx.net/upgrade).
+
+### On a zBitx
+
+**Nobody has used this build on a zBitx yet.** It has been tested as one only
+with the hardware stood in for. If you try it, please say how it went, good or
+bad.
+
+- What is new is in the **window**, on a monitor or a remote desktop. The front
+  panel looks and works as it did.
+- Below 10 MHz the front panel shades RADE2 on the wrong side. What is sent and
+  heard is right.
+- Building takes longer than on an sBitx.
 
 ## Install it
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# kk4das_build.sh — moves an sbitx v3 that runs Farhan's zbitxre to KK4DAS's
-# build of it, and back. Run on the radio, as its user:
+# kk4das_build.sh — moves a radio that runs Farhan's zbitxre, an sbitx v3 or a
+# zbitx, to KK4DAS's build of it, and back. Run on the radio, as its user:
 #
 #     curl -fsSL https://raw.githubusercontent.com/kk4das/zbitxre/kk4das-release/setup/kk4das_build.sh | bash
 #
@@ -16,8 +16,8 @@
 #
 # WHAT IT DOES
 #
-# It looks before it changes anything: that this is an sbitx v3, by its own
-# hw_settings.ini, that zbitxre is there already, and that no file git keeps
+# It looks before it changes anything: that this is an sbitx v3 or a zbitx,
+# by its own hw_settings.ini, that zbitxre is there already, and that no file git keeps
 # has been changed. It says what it will do and asks. Then it fetches the
 # branch kk4das-release, makes the radio's copy follow it, and has
 # setup/update.sh build it. The radio's UPDATE goes by the branch that is
@@ -38,6 +38,10 @@
 # It is all in functions, and the last line runs it: it comes down a pipe, or
 # is a file that git takes away as it goes back to main, and bash has to have
 # read the whole of it first.
+#
+# A zbitx was refused until KK4DAS asked, the same day, for one to be able to
+# try it. It is told that it is among the first, and that what is new is in the
+# window and not on its front panel.
 #
 # KK4DAS_REPO names another place to fetch from, for trying this.
 
@@ -84,8 +88,12 @@ build_or_return_to() {
 go_to_kk4das() {
 	local radio was url
 	radio=$(sed -n 's/^radio *= *//p' data/hw_settings.ini 2> /dev/null | head -1 | tr -d ' \r')
-	[ "$radio" = sbitxv3 ] \
-		|| stop "this build has been tried on the sbitx v3 only, and this radio is '${radio:-not named}' in data/hw_settings.ini."
+	# a zbitx's older file has its number and not its name
+	[ -z "$radio" ] && grep -q '^hw *= *4' data/hw_settings.ini 2> /dev/null && radio=zbitx
+	case "$radio" in
+	sbitxv3|zbitx) ;;
+	*) stop "this build is for the sbitx v3 and the zbitx, and this radio is '${radio:-not named}' in data/hw_settings.ini." ;;
+	esac
 	was=$(git symbolic-ref --quiet --short HEAD) || stop "$HERE is on no branch; 'git status' there says more."
 	url=$(git remote get-url "$REMOTE" 2> /dev/null)
 	[ -z "$url" ] || [ "$url" = "$REPO" ] || stop "there is another remote named $REMOTE here, $url."
@@ -93,6 +101,10 @@ go_to_kk4das() {
 	say "this moves the radio from '$was' to KK4DAS's build of zbitxre."
 	say "it is not Farhan's release: tell KK4DAS of any trouble with it, not Farhan."
 	say "your settings, calibration and logbook stay. To go back: ~/zbitxre/setup/kk4das_build.sh --back"
+	if [ "$radio" = zbitx ]; then
+		say "it has been used on an sbitx v3, and is only now being tried on a zbitx."
+		say "what is new is in the window, on a monitor or a remote desktop, and not on the front panel."
+	fi
 	if grep -q '^\[tcxo\]' data/hw_settings.ini; then
 		say "this build uses the [tcxo] cal in your hw_settings.ini. Your frequency may move a little: check it against WWV."
 	fi
