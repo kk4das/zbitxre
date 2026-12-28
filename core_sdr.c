@@ -422,6 +422,16 @@ uint32_t oscillator_frequency(void){
 	return oscillator_hz;
 }
 
+// another figure for the Si5351's crystal, while the radio runs: both
+// oscillators are set again from it, on the frequencies they had
+int sdr_use_crystal(uint32_t hz){
+	if (si5351_set_crystal(hz) < 0)
+		return -1;
+	si5351_set_freq(BFO_CLOCK, bfo_freq);
+	si5351_set_freq(OSCILLATOR_CLOCK, oscillator_hz);
+	return 0;
+}
+
 static void fft_init(){
 	fft_m = malloc(sizeof(complex float) * MAX_BINS/2);
 	fft_in = malloc(sizeof(complex float) * MAX_BINS);

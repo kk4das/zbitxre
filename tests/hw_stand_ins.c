@@ -42,6 +42,12 @@
 
 #define PINS 64
 #define SI5351_REGISTERS 256
+#define SI5351_PLL_A 26
+#define SI5351_PLL_B 34
+#define SI5351_DIVIDER_1 50
+#define SI5351_DIVIDER_2 58
+#define SI5351_P_OFFSET 512
+#define SI5351_P_SCALE 128
 #define PIN_IS_HIGH 1
 
 #define KEY_EVENTS_MAX 64
@@ -124,10 +130,24 @@ int i2c_write(uint8_t address, uint8_t reg, const uint8_t *values, int count) {
 	return 0;
 }
 
-// what the Si5351 was last given in a register, so that a test can work out
-// from the chip's own numbers what it would be putting out
-uint8_t hw_stand_in_si5351_register(int reg) {
-	return si5351_registers[reg];
+// a PLL's or a divider's a + b/c, from the eight registers it was last given
+static double ratio_in(int reg) {
+	const uint8_t *r = si5351_registers + reg;
+	double p1 = ((r[2] & 0x03) << 16) | (r[3] << 8) | r[4];
+	double p2 = ((r[5] & 0x0F) << 16) | (r[6] << 8) | r[7];
+	double p3 = ((r[5] & 0xF0) << 12) | (r[0] << 8) | r[1];
+
+	return (p1 + SI5351_P_OFFSET + p2 / p3) / SI5351_P_SCALE;
+}
+
+// where the sound card would hear a carrier, if the Si5351 had this crystal:
+// its two outputs are worked out from its registers, as its data sheet has
+// them, so that a test does not go by what the radio believes of itself
+double hw_stand_in_heard_at(double carrier_hz, double crystal_hz) {
+	double oscillator = crystal_hz * ratio_in(SI5351_PLL_A) / ratio_in(SI5351_DIVIDER_2);
+	double bfo = crystal_hz * ratio_in(SI5351_PLL_B) / ratio_in(SI5351_DIVIDER_1);
+
+	return bfo - (oscillator - carrier_hz);
 }
 
 int i2c_receive(uint8_t address, uint8_t *bytes, int count) {

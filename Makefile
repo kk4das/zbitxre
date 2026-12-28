@@ -153,6 +153,7 @@ check: $(HOST_TESTS) $(GLIB_TESTS) data/cw.mc data/jtty.mc
 	$(BUILD)/test_recorder
 	$(BUILD)/test_recorder zbitx
 	$(BUILD)/test_crystal_check
+	$(BUILD)/test_crystal_control
 	$(BUILD)/test_telephone
 	$(BUILD)/test_cat
 	$(BUILD)/test_rade_text
@@ -200,12 +201,13 @@ sdr: tools/sdr.c tools/start_check.c tools/start_check.h radio.c server.c \
 		panel_log.c panel_log.h log_requests.c log_requests.h logbook.c logbook.h \
 		panel_messages.c panel_messages.h ft8_qso.c ft8_qso.h panel_cw.c panel_cw.h \
 		panel_jtty.c panel_jtty.h \
+		crystal_control.c crystal_control.h crystal_file.c crystal_file.h \
 		logger.c logger.h server.h control.h meter.c meter.h \
 		panel_controls.h $(DSP) $(HW) $(DSP_HEADERS) $(HW_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -Itools -o $@ tools/sdr.c tools/start_check.c radio.c server.c \
 		panel_controls.c panel_wifi.c wifi.c panel_log.c panel_messages.c ft8_qso.c panel_cw.c \
 		panel_jtty.c \
-		log_requests.c logbook.c logger.c settings.c meter.c \
+		log_requests.c logbook.c logger.c settings.c meter.c crystal_control.c crystal_file.c \
 		$(DSP) $(HW) $(RADIO_LIBS) -lsqlite3
 
 $(BUILD)/test_si5351_math: tests/test_si5351_math.c hw/si5351.c \
@@ -215,7 +217,7 @@ $(BUILD)/test_si5351_math: tests/test_si5351_math.c hw/si5351.c \
 # what the radio program is made of, for the test that has all of it
 SDR_SOURCES = tools/sdr.c tools/start_check.c radio.c server.c panel_controls.c panel_wifi.c \
 	wifi.c panel_log.c panel_messages.c ft8_qso.c panel_cw.c panel_jtty.c log_requests.c logbook.c logger.c \
-	settings.c meter.c $(DSP)
+	settings.c meter.c crystal_control.c crystal_file.c $(DSP)
 
 # a test that needs no radio is built with the hardware stood in for
 STAND_INS   = tests/hw_stand_ins.c hw/board.c hw/si5351.c hw/radio_clock.c
@@ -229,6 +231,12 @@ $(BUILD)/test_sbitxv3: tests/test_sbitxv3.c $(DSP) $(STAND_INS) $(DSP_HEADERS) $
 $(BUILD)/test_crystal_check: tests/test_crystal_check.c $(DSP) $(STAND_INS) $(DSP_HEADERS) \
 		$(HW_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ tests/test_crystal_check.c $(DSP) $(STAND_INS) -lpthread -lm
+
+$(BUILD)/test_crystal_control: tests/test_crystal_control.c crystal_control.c crystal_control.h \
+		crystal_file.c crystal_file.h radio.c radio.h $(DSP) $(STAND_INS) $(DSP_HEADERS) \
+		$(HW_HEADERS) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ tests/test_crystal_control.c crystal_control.c crystal_file.c radio.c \
+		$(DSP) $(STAND_INS) -lpthread -lm
 
 $(BUILD)/test_cw_decoder: tests/test_cw_decoder.c $(DSP) $(STAND_INS) $(DSP_HEADERS) \
 		$(HW_HEADERS) | $(BUILD)
@@ -397,13 +405,13 @@ REPORTER_HEADERS = $(REPORTER_PARTS:.c=.h)
 FREEDV_VIEW_PARTS = clients/gtk/freedv_view.c clients/gtk/freedv_calling.c
 GUI_PARTS = clients/gtk/knob.c clients/gtk/logbook_window.c clients/gtk/log_entry_page.c \
 	clients/gtk/keyboard.c clients/gtk/qso_call.c $(QRZ_PARTS) clients/gtk/qrz_page.c \
-	$(CLUSTER_PARTS) $(REPORTER_PARTS) $(FREEDV_VIEW_PARTS) clients/gtk/recordings_page.c wav_file.c \
+	$(CLUSTER_PARTS) $(REPORTER_PARTS) $(FREEDV_VIEW_PARTS) clients/gtk/recordings_page.c clients/gtk/calibration_page.c wav_file.c \
 	wifi.c hw/gpio.c hw/board.c \
 	clients/remote/sha256.c
 
 $(GUI): clients/gtk/zbitx_gui.c $(GUI_PARTS) clients/gtk/knob.h \
 		clients/gtk/cluster_view.h clients/gtk/cluster_page.h clients/gtk/spot_page.h clients/gtk/cluster_settings.h clients/gtk/cluster_link.h \
-		clients/gtk/spots.h clients/gtk/countries.h clients/gtk/recordings_page.h wav_file.h \
+		clients/gtk/spots.h clients/gtk/countries.h clients/gtk/recordings_page.h clients/gtk/calibration_page.h wav_file.h \
 		clients/gtk/logbook_window.h clients/gtk/log_entry_page.h clients/gtk/keyboard.h clients/gtk/qso_call.h $(QRZ_HEADERS) $(REPORTER_HEADERS) $(FREEDV_VIEW_PARTS:.c=.h) clients/gtk/qrz_page.h wifi.h hw/gpio.h hw/board.h \
 		clients/remote/sha256.h
 	$(CC) $(CFLAGS) -Iclients/gtk -Iclients/remote $$(pkg-config --cflags gtk+-3.0) -o $@ clients/gtk/zbitx_gui.c \

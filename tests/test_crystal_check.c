@@ -6,9 +6,9 @@
 // It needs no radio; it is built with tests/hw_stand_ins.c. The radio is
 // set up as an sbitx v3 and tuned, and is told its crystal is one thing
 // while the test makes it another. What the sound card would then hear is
-// worked out here from the registers the Si5351 was given, as its data
-// sheet has them, and not from anything crystal_check.c says; samples of it
-// are handed to the radio a block at a time, and the crystal that comes out
+// worked out by hw_stand_ins.c from the registers the Si5351 was given, as its
+// data sheet has them, and not from anything crystal_check.c says; samples of
+// it are handed to the radio a block at a time, and the crystal that comes out
 // is set against the one that was put in.
 //
 // The signals are a bare carrier, as a generator's; the same in noise; and
@@ -32,10 +32,6 @@
 #include "si5351.h"
 
 #define ANSWER_MAX 100
-#define PLL_A 26
-#define PLL_B 34
-#define DIVIDER_1 50
-#define DIVIDER_2 58
 #define SECONDS_AT_MOST 70
 #define BLOCKS_AT_MOST (SECONDS_AT_MOST * AUDIO_RATE_HZ / AUDIO_BLOCK_FRAMES)
 #define SOME_BLOCKS 200
@@ -93,29 +89,6 @@ static void tune(long hz) {
 	ask(request);
 }
 
-// a multisynth's a + b/c, from its eight registers
-static double ratio_in(int reg) {
-	uint8_t r[8];
-	double p1;
-	double p2;
-	double p3;
-	int i;
-
-	for (i = 0; i < 8; i++)
-		r[i] = hw_stand_in_si5351_register(reg + i);
-	p3 = ((r[5] & 0xF0) << 12) | (r[0] << 8) | r[1];
-	p1 = ((r[2] & 0x03) << 16) | (r[3] << 8) | r[4];
-	p2 = ((r[5] & 0x0F) << 16) | (r[6] << 8) | r[7];
-	return (p1 + 512 + p2 / p3) / 128;
-}
-
-static double heard_at(double carrier_hz, double crystal_hz) {
-	double oscillator = crystal_hz * ratio_in(PLL_A) / ratio_in(DIVIDER_2);
-	double bfo = crystal_hz * ratio_in(PLL_B) / ratio_in(DIVIDER_1);
-
-	return bfo - (oscillator - carrier_hz);
-}
-
 static double some_noise(void) {
 	double a = (rand() + 1.0) / (RAND_MAX + 1.0);
 	double b = rand() / (RAND_MAX + 1.0);
@@ -164,7 +137,7 @@ static void hand_over_a_block(const struct signal *s, double at_hz) {
 
 static int listen_to(const struct signal *s, uint32_t reference_hz, double crystal_hz,
 		struct crystal_check_result *result) {
-	double at_hz = heard_at(reference_hz, crystal_hz);
+	double at_hz = hw_stand_in_heard_at(reference_hz, crystal_hz);
 	int i;
 
 	seconds = 0;
@@ -235,7 +208,7 @@ static void check_spoiled(void) {
 	int i;
 
 	tune(10000000);
-	at_hz = heard_at(10000000, 25000869);
+	at_hz = hw_stand_in_heard_at(10000000, 25000869);
 	expect(crystal_check_begin(10000000) == 0, "it begins again");
 	for (i = 0; i < SOME_BLOCKS; i++)
 		hand_over_a_block(&bare, at_hz);

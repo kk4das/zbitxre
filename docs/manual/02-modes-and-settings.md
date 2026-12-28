@@ -405,6 +405,8 @@ change where they are.
 - **UPDATE**, which brings the radio up to the newest zbitxre; see
   chapter 3;
 - **FT8_OPS** and **FT8_REPLY**, how FT8 is worked;
+- **FREQ CAL**, which checks the radio's frequency against WWV and corrects it;
+  see below. It is only on the radio's own screen;
 - **CONNECTIONS**, the next screen.
 
 The front panel's SET also has **Date/Time**, to give the radio the time
@@ -416,6 +418,59 @@ panel its firmware by themselves.
 ![SET on the front panel](images/panel-set.png)
 
 ![The front panel's WiFi screen: the networks heard, the strongest first](images/panel-wifi.png)
+
+## FREQ CAL
+
+![FREQ CAL, after a test](images/window-freq-cal.png)
+
+Every frequency in the radio comes from one crystal, and FREQ CAL finds what
+that crystal really is. It listens to a carrier whose frequency is known, says
+how far off the radio is, and corrects it if you say so. **SET**, then **FREQ
+CAL**, on the radio's own screen.
+
+Let the radio warm up for half an hour first.
+
+1. **REFERENCE** opens a list: WWV on 2.5, 5, 10, 15 and 20 MHz, CHU on 3.330,
+   7.850 and 14.670 MHz, and **OTHER**, for a frequency you type in MHz. Use
+   the highest one that is strong and steady where you are.
+2. **TEST** goes to that frequency and listens for a minute. You hear it in the
+   speaker, so you can tell WWV from something else. Press TEST again to stop.
+3. **RESULT** says how far off the radio reads, how strong the carrier was, and
+   how steady: "reads 5.2 Hz high (0.52 ppm); 55 dB, ±0.08 Hz". Nothing has been
+   changed so far.
+4. **UPDATE CAL** shows the crystal it would set. Press it, and again at
+   **SURE?**. It is used at once and kept.
+5. **TEST** again, to see that it is right.
+
+**PREVIOUS** goes back to the crystal before, also after a restart, and
+pressing it once more undoes that.
+
+Leaving the page puts the radio back where it was. It does not transmit from the
+first TEST until you leave. If you or another client tunes it meanwhile, the
+test ends.
+
+**How good it is.** The ionosphere moves WWV by a few tenths of a hertz, and
+sometimes by a hertz or more, so a change of 1 or 2 Hz is not worth making. Test
+two or three times, and on two frequencies, and update only if they agree.
+
+**A signal generator, such as a tinySA**, is steady but only as right as its own
+crystal, which may be worse than the radio's. Test it against WWV first: set the
+radio by WWV, then see what the generator reads. Give it an unmodulated carrier
+at its lowest output, through an attenuator, or put a short wire on it near the
+antenna. **Never connect a transmitter to the antenna socket**; one in the same
+room, into a dummy load, is loud enough.
+
+When a test is of no use it says why, and UPDATE CAL offers nothing:
+
+- **too weak**: try another frequency, or another time of day;
+- **another carrier near it**: it cannot tell which is the right one;
+- **not steady**: the generator is warming up, or the band is disturbed;
+- **too strong**: turn the generator down, or IF;
+- **too far off: is the reference right?**: more than 10 parts per million from
+  the crystal in use. Check the frequency you typed.
+
+The crystal is kept in `data/hw_settings.ini`, as `cal` under `[tcxo]`, and the
+file as it was before the last change in `data/hw_settings.ini.before_cal`.
 
 ## CONNECTIONS
 
