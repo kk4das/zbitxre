@@ -30,10 +30,16 @@
 // really given, and not the frequency that was asked of it; and it does not
 // matter what mode the radio is in, or that CW is tuned to one side.
 //
-// WHAT IT LEAVES OUT
+// THE SOUND CARD'S CLOCK
 //
 // The sound card has a crystal of its own, and H is measured by it. H is about
-// 24000 Hz, so if the card is 50 parts per million off, H is off by 1.2 Hz.
+// 24000 Hz, so a card 50 parts per million fast says 1.2 Hz too little, on
+// every band alike. This was left out at first. On 28 December 2026 KK4DAS's
+// sbitx v3 was found by it to be 1.6 parts per million low on WWV at 20 MHz
+// and 3.5 low at 2.5 MHz, which can not both be: its card is 200 fast, 4.8 Hz.
+// So dsp/card_clock.c times the card during the same minute, and H is put
+// right by what it finds. If the card can not be timed the crystal is worked
+// out all the same, but is_card_timed says that it is not to be used.
 //
 // SPOILED
 //
@@ -53,7 +59,9 @@
 #include <math.h>
 #include <stdatomic.h>
 
+#include "card_clock.h"
 #include "crystal_check.h"
+#include "key.h"
 #include "si5351.h"
 
 #define BFO_CLOCK 1
@@ -108,6 +116,7 @@ int crystal_check_begin(uint32_t reference_hz) {
 	if (about_hz < RECEIVER_HEARS_MIN_HZ || about_hz > RECEIVER_HEARS_MAX_HZ)
 		return -1;
 	carrier_begin(about_hz);
+	card_clock_begin();
 	blocks_to_let_go = BLOCKS_LET_GO;
 	atomic_store(&state, CRYSTAL_CHECK_LISTENING);
 	return 0;
@@ -139,8 +148,11 @@ void crystal_check_take(const int32_t *from_receiver, int frames, int is_transmi
 			become(CRYSTAL_CHECK_SPOILED);
 		else if (blocks_to_let_go > 0)
 			blocks_to_let_go--;
-		else if (carrier_take(from_receiver, frames))
-			become(CRYSTAL_CHECK_HEARD);
+		else {
+			card_clock_take(key_now_us(), frames);
+			if (carrier_take(from_receiver, frames))
+				become(CRYSTAL_CHECK_HEARD);
+		}
 	}
 	atomic_store(&is_block_being_taken, 0);
 }
@@ -148,6 +160,7 @@ void crystal_check_take(const int32_t *from_receiver, int frames, int is_transmi
 int crystal_check_finish(struct crystal_check_result *result) {
 	double search_hz = smaller(reference * SEARCH_PPM / MILLION, CARRIER_SEARCH_MAX_HZ);
 	double steady_hz = larger(reference * STEADY_PPM / MILLION, STEADY_LEAST_HZ);
+	double heard_hz;
 	double crystal;
 
 	if (atomic_load(&state) != CRYSTAL_CHECK_HEARD)
@@ -155,7 +168,10 @@ int crystal_check_finish(struct crystal_check_result *result) {
 	atomic_store(&state, CRYSTAL_CHECK_IDLE);
 	if (carrier_measure(search_hz, steady_hz, &result->carrier) < 0)
 		return -1;
-	crystal = (reference - result->carrier.hz) / multiplier;
+	result->card_ppm = 0;
+	result->is_card_timed = card_clock_measure(&result->card_ppm) == 0;
+	heard_hz = result->carrier.hz * (1 + result->card_ppm / MILLION);
+	crystal = (reference - heard_hz) / multiplier;
 	result->crystal_now_hz = si5351_crystal();
 	result->crystal_hz = (uint32_t)lround(crystal);
 	result->error_ppm = (result->crystal_now_hz / crystal - 1) * MILLION;

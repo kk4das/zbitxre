@@ -20,6 +20,11 @@
 // a contact at a time from now, and key_take_event() reports it once that
 // time has come, moving the contact's pin as it does.
 //
+// The sound card's clock may be made to run fast or slow of that clock, with
+// hw_stand_in_card_clock(); blocks to go missing, with
+// hw_stand_in_blocks_dropped(); and the block at hand to come late, with
+// hw_stand_in_block_late().
+//
 // Which radio it is, setup() reads from the radio's hw_settings.ini. A test
 // says which with hw_stand_in_radio() before it calls setup(): a file of
 // that one line is written for the occasion and the core is pointed at it.
@@ -52,6 +57,7 @@
 
 #define KEY_EVENTS_MAX 64
 #define US_PER_SECOND 1000000LL
+#define MILLION 1e6
 #define RADIO_FILE_MAX 1024
 
 static audio_block_fn radio_block;
@@ -64,6 +70,8 @@ static const struct board *key_board;
 static struct key_event key_events[KEY_EVENTS_MAX];
 static int key_event_count;
 static int64_t frames_handed_over;
+static double card_fast_ppm;
+static int64_t block_late_us;
 
 int gpio_open(void) {
 	int i;
@@ -147,7 +155,20 @@ double hw_stand_in_heard_at(double carrier_hz, double crystal_hz) {
 	double oscillator = crystal_hz * ratio_in(SI5351_PLL_A) / ratio_in(SI5351_DIVIDER_2);
 	double bfo = crystal_hz * ratio_in(SI5351_PLL_B) / ratio_in(SI5351_DIVIDER_1);
 
-	return bfo - (oscillator - carrier_hz);
+	// the card counts by its own clock
+	return (bfo - (oscillator - carrier_hz)) / (1 + card_fast_ppm / MILLION);
+}
+
+void hw_stand_in_card_clock(double fast_ppm) {
+	card_fast_ppm = fast_ppm;
+}
+
+void hw_stand_in_blocks_dropped(int blocks) {
+	frames_handed_over += blocks * AUDIO_BLOCK_FRAMES;
+}
+
+void hw_stand_in_block_late(int64_t us) {
+	block_late_us = us;
 }
 
 int i2c_receive(uint8_t address, uint8_t *bytes, int count) {
@@ -235,7 +256,11 @@ void key_close(void) {
 }
 
 int64_t key_now_us(void) {
-	return frames_handed_over * US_PER_SECOND / AUDIO_RATE_HZ;
+	int64_t us = frames_handed_over * US_PER_SECOND / AUDIO_RATE_HZ;
+
+	if (card_fast_ppm != 0)
+		us = us / (1 + card_fast_ppm / MILLION);
+	return us + block_late_us;
 }
 
 // the reports are kept in the order they were made, which the tests make

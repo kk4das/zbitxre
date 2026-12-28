@@ -26,6 +26,9 @@ struct crystal_check_result {
 	// how far the radio is off at the reference, plus when it reads high
 	double error_hz;
 	double error_ppm;
+	// how fast the sound card's clock is, which has been allowed for
+	int is_card_timed;
+	double card_ppm;
 };
 
 int crystal_check_begin(uint32_t reference_hz);

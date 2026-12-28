@@ -494,7 +494,7 @@ table is the list in the source when this chapter was written, for reference.
 | RECORDER | `LISTEN` | text | | A file of `data/recordings` to play in the speaker, empty for none |
 | CRYSTAL | `CAL_DO` | action | | `TEST 10000000`, `STOP`, `SET`, `PREVIOUS` or `CLOSE`. `crystal_control.c` |
 | CRYSTAL | `CAL_CRYSTAL` | text | | The Si5351's crystal and the one before it, Hz. Cannot be set. |
-| CRYSTAL | `CAL_STATUS` | text | | How a test goes and what it found; `crystal_control.c` has its forms. Cannot be set. |
+| CRYSTAL | `CAL_STATUS` | text | | How a test goes and what it found, last of all how fast the sound card's clock is in parts per million; `crystal_control.c` has its forms. Cannot be set. |
 | STATION | `MYCALLSIGN`, `MYGRID` | text | | |
 | STATION | `FT8_OPS` | choice | `NORMAL/RUNNING/POUNCING` | `ft8_qso.c` |
 | STATION | `FT8_REPLY` | choice | `RR73/RRR` | |

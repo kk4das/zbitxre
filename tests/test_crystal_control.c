@@ -206,6 +206,16 @@ static void check_setting(void) {
 	expect(is_said("CAL_STATUS", "GOOD 10000000 0.000")
 			|| is_said("CAL_STATUS", "GOOD 10000000 -0.000"),
 		"tested again, the radio is right");
+	hw_stand_in_card_clock(200);
+	test_at_10_mhz(10000000, 25000850);
+	expect(is_said("CAL_STATUS", "GOOD 10000000 0.0")
+			|| is_said("CAL_STATUS", "GOOD 10000000 -0.0"),
+		"and it is with a sound card that is 200 ppm fast");
+	hw_stand_in_card_clock(1500);
+	test_at_10_mhz(10000000, 25000869);
+	expect(is_said("CAL_STATUS", "CARD") && ask("SET") < 0,
+		"a sound card that can not be timed sets nothing");
+	hw_stand_in_card_clock(0);
 	expect(ask("PREVIOUS") == 0 && is_said("CAL_CRYSTAL", "25000869 25000850")
 			&& si5351_crystal() == 25000869
 			&& file_is(FILE_PATH, FILE_BEGINS "cal=25000869\n" FILE_ENDS),

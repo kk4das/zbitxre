@@ -33,7 +33,7 @@ HW_HEADERS  = hw/i2c.h hw/si5351.h hw/gpio.h hw/board.h hw/audio.h hw/panel.h hw
 DSP_HEADERS = dsp/sdr.h modem.h control.h macros.h messages.h rtp_audio.h rtp_microphone.h rtp_voip.h recorder.h wav_file.h modems/cw_keyer.h \
 	modems/cw_text.h modems/modem_cw.h modems/ft8_monitor.h modems/ft8_signal.h modems/modem_ft8.h \
 	modems/ft8_callsign_hash.h modems/modem_jtty.h dsp/rade_codec.h dsp/rade_text.h \
-	crystal_check.h dsp/carrier.h
+	crystal_check.h dsp/carrier.h dsp/card_clock.h
 HW          = hw/i2c.c hw/si5351.c hw/gpio.c hw/board.c hw/audio.c hw/panel.c hw/key.c \
 	hw/radio_clock.c hw/swr_bridge.c \
 	$(LINK)
@@ -82,7 +82,7 @@ RADE_LIB    = $(patsubst %,$(BUILD)/rade_c_%.o,$(RADE_C_FILES)) \
 	$(patsubst %,$(BUILD)/opus_dnn_%.o,$(OPUS_DNN_FILES)) \
 	$(patsubst %,$(BUILD)/opus_top_%.o,$(OPUS_TOP_FILES)) \
 	$(BUILD)/rade_codec.o $(BUILD)/rade_text.o
-DSP         = core_sdr.c crystal_check.c dsp/carrier.c control.c macros.c messages.c rtp_audio.c rtp_microphone.c rtp_voip.c recorder.c wav_file.c dsp/filter.c dsp/vfo.c $(KISS_FFT) \
+DSP         = core_sdr.c crystal_check.c dsp/carrier.c dsp/card_clock.c control.c macros.c messages.c rtp_audio.c rtp_microphone.c rtp_voip.c recorder.c wav_file.c dsp/filter.c dsp/vfo.c $(KISS_FFT) \
 	$(MODEMS) $(MODEM_LIST) $(FT8_LIB) $(JTTY_LIB) $(RADE_LIB)
 RADIO_LIBS  = -lasound -lpthread -lm
 

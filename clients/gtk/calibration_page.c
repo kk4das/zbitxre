@@ -154,6 +154,8 @@ static const char *what_is_wrong(const char *word) {
 		return "no use: not steady";
 	if (!strcmp(word, "STRONG"))
 		return "too strong: turn it down";
+	if (!strcmp(word, "CARD"))
+		return "sound card not timed: test again";
 	return NULL;
 }
 

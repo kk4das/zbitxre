@@ -17,6 +17,10 @@
 // those that must be refused: nothing but noise, two carriers, a generator
 // that drifts, one that overloads the receiver, and a radio that is tuned or
 // transmits while it listens.
+//
+// The sound card's own clock is made to run fast and slow, its blocks to come
+// late by up to 3 ms, and some to go missing, and the crystal must come out
+// the same. A card further off than any crystal is must not be believed.
 
 #include <complex.h>
 #include <math.h>
@@ -63,6 +67,8 @@ static int32_t speaker[AUDIO_BLOCK_FRAMES];
 static int32_t transmitter[AUDIO_BLOCK_FRAMES];
 static double seconds;
 static double phase;
+static int late_us_at_most;
+static int blocks_to_a_drop;
 static int checks_failed;
 
 static void expect(int ok, const char *what) {
@@ -143,8 +149,14 @@ static int listen_to(const struct signal *s, uint32_t reference_hz, double cryst
 	seconds = 0;
 	if (crystal_check_begin(reference_hz) < 0)
 		return -1;
-	for (i = 0; i < BLOCKS_AT_MOST && crystal_check_state() == CRYSTAL_CHECK_LISTENING; i++)
+	for (i = 0; i < BLOCKS_AT_MOST && crystal_check_state() == CRYSTAL_CHECK_LISTENING; i++) {
+		if (late_us_at_most > 0)
+			hw_stand_in_block_late(rand() % late_us_at_most);
+		if (blocks_to_a_drop > 0 && i % blocks_to_a_drop == blocks_to_a_drop - 1)
+			hw_stand_in_blocks_dropped(3);
 		hand_over_a_block(s, at_hz);
+	}
+	hw_stand_in_block_late(0);
 	return crystal_check_finish(result);
 }
 
@@ -200,6 +212,31 @@ static void check_the_sum(void) {
 			&& fabs(result.error_hz + 10) < 0.5,
 		"a crystal 1 ppm faster than was thought is told as -1 ppm, -10 Hz at 10 MHz");
 	expect(si5351_crystal() == 25000869, "and the crystal in use is left as it was");
+}
+
+static void check_the_card(void) {
+	struct crystal_check_result result;
+
+	late_us_at_most = 3000;
+	hw_stand_in_card_clock(200);
+	check_measured("a sound card 200 ppm fast", &bare, 2500000, 25000903, 0.05);
+	expect(listen_to(&bare, 2500000, 25000903, &result) == 0 && result.is_card_timed
+			&& fabs(result.card_ppm - 200) < 3,
+		"and it is said to be 200 ppm fast");
+	blocks_to_a_drop = 1500;
+	check_measured("the same, and blocks lost", &bare, 2500000, 25000903, 0.05);
+	blocks_to_a_drop = 0;
+	hw_stand_in_card_clock(-300);
+	check_measured("one 300 ppm slow", &like_wwv, 10000000, 25000903, 0.1);
+	hw_stand_in_card_clock(1500);
+	expect(listen_to(&bare, 10000000, 25000903, &result) == 0 && !result.is_card_timed,
+		"one that seems 1500 ppm fast is not believed");
+	hw_stand_in_card_clock(0);
+	blocks_to_a_drop = 40;
+	expect(listen_to(&bare, 10000000, 25000903, &result) == 0 && !result.is_card_timed,
+		"nor is one that loses blocks every second");
+	blocks_to_a_drop = 0;
+	late_us_at_most = 0;
 }
 
 static void check_spoiled(void) {
@@ -271,6 +308,7 @@ int main(void) {
 	check_measured("in LSB", &bare, 7850000, 25000840, 0.03);
 	ask("r1:mode=USB");
 	check_the_sum();
+	check_the_card();
 	check_refused("noise alone is weak", &only_noise, CARRIER_WEAK);
 	check_refused("two carriers are unclear", &two, CARRIER_UNCLEAR);
 	check_refused("one that drifts 10 Hz is unsteady", &drifting, CARRIER_UNSTEADY);

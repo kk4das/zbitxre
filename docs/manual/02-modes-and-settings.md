@@ -453,6 +453,12 @@ test ends.
 sometimes by a hertz or more, so a change of 1 or 2 Hz is not worth making. Test
 two or three times, and on two frequencies, and update only if they agree.
 
+**The sound card has a clock of its own**, and it may be 200 parts per million
+off, which moves everything you hear by 5 Hz. The test times it by the Pi's
+clock and allows for it, so RESULT is about the crystal alone. Have the Pi on
+the network, so that its clock is right. UPDATE CAL does not remove those few
+hertz from what you hear.
+
 **A signal generator, such as a tinySA**, is steady but only as right as its own
 crystal, which may be worse than the radio's. Test it against WWV first: set the
 radio by WWV, then see what the generator reads. Give it an unmodulated carrier
@@ -466,6 +472,7 @@ When a test is of no use it says why, and UPDATE CAL offers nothing:
 - **another carrier near it**: it cannot tell which is the right one;
 - **not steady**: the generator is warming up, or the band is disturbed;
 - **too strong**: turn the generator down, or IF;
+- **sound card not timed: test again**: the Pi was too busy during the test;
 - **too far off: is the reference right?**: more than 10 parts per million from
   the crystal in use. Check the frequency you typed.
 

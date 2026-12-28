@@ -22,8 +22,10 @@
 //                  IDLE
 //                  LISTENING <carrier hz> <seconds so far>
 //                  GOOD <carrier hz> <off by, ppm> <dB> <spread hz> <crystal>
+//                       <how fast the sound card's clock is, ppm>
 //                and, in the same form as GOOD but not to be set, WEAK,
-//                UNCLEAR, UNSTEADY, STRONG and FAR; and
+//                UNCLEAR, UNSTEADY, STRONG, FAR and, when the sound card's
+//                clock could not be timed, CARD; and
 //                  SPOILED         the radio was tuned meanwhile
 //                  IN_USE <crystal>
 //                "Off by" is plus when the radio reads high.
@@ -239,6 +241,8 @@ static const char *word_for(const struct crystal_check_result *result) {
 		return "UNSTEADY";
 	if (result->carrier.finding == CARRIER_TOO_STRONG)
 		return "STRONG";
+	if (!result->is_card_timed)
+		return "CARD";
 	if (crystal_file_read(settings_path) != CRYSTAL_FILE_NONE
 			&& fabs(result->error_ppm) > FAR_PPM)
 		return "FAR";
@@ -257,9 +261,9 @@ static void finish_test(void) {
 	word = word_for(&result);
 	if (!strcmp(word, "GOOD"))
 		measured_hz = result.crystal_hz;
-	snprintf(text, sizeof(text), "%s %u %.3f %.0f %.2f %u", word, (unsigned)reference_hz,
+	snprintf(text, sizeof(text), "%s %u %.3f %.0f %.2f %u %.0f", word, (unsigned)reference_hz,
 		result.error_ppm, result.carrier.strength_db, result.carrier.spread_hz,
-		(unsigned)result.crystal_hz);
+		(unsigned)result.crystal_hz, result.card_ppm);
 	say(text);
 }
 
