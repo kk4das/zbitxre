@@ -19,6 +19,13 @@ your radio key.
 - **A fuller logbook**: locator, state, town, name and comments, entries that
   can be opened and edited, and LOOKUP, which fills them in from QRZ.com with
   your own login there. FT8 contacts are looked up by themselves.
+- **FreeDV Reporter**: your station on [qso.freedv.org](https://qso.freedv.org)
+  in RADE1 and RADE2, and the others there in a list beside the waterfall: tap one
+  to tune to it. It is off until you turn it on.
+- **FreeDV's calling frequencies**, a button for each band, in RADE1 and RADE2.
+- **Callsigns in RADE2**: yours is sent with your voice, and the one you hear is
+  shown, with its strength and how far off tune it is, and put in the log's CALL.
+- **RADE2 stations more than 31 Hz off tune** are held, and no longer drop out.
 - **RADE2 on USB on every band**, as FreeDV 3.0 has it.
 - **RADE1, RADE2 and VOIP keep hearing** when you tune across 10 MHz.
 - **The crystal's calibration**, `[tcxo] cal` in `hw_settings.ini`, is used.
@@ -43,6 +50,8 @@ bad.
 - SAVE and WIPE on the front panel's LOG screen may do nothing. That is so in
   Farhan's too, and is [reported to him](https://github.com/afarhan/zbitxre/issues/6).
   Log from the window.
+- RADE2 has a little more to do than before when it receives. That has not been
+  measured on a zBitx, which is slower than an sBitx. If the speech breaks up, say so.
 - Building takes longer than on an sBitx.
 
 ## Install it
@@ -81,9 +90,24 @@ settings and the calibration from before is kept in
   help, because the radio stays in receive while it records.
 - **Your first clip.** Send it into a dummy load.
 
+- **Your callsign.** In RADE2 what you have in MYCALLSIGN, in SET, goes out with
+  your voice. See that it is right.
+- **FreeDV Reporter is public.** With FREEDV_REPORTER ON, in SET, CONNECTIONS, anybody
+  can see your callsign, your grid as you typed it in MYGRID, your frequency, when
+  you transmit and whom you hear. If it says that the radio's computer needs the
+  package glib-networking, paste this in a terminal, and start the radio program again:
+
+  ```bash
+  sudo apt-get install glib-networking
+  ```
+- **The calling frequencies.** They are FreeDV's own list. Some are outside what your
+  licence or your country allows: in the United States 7.174 and those on 80 metres
+  below 3.800 are not for a General.
+
 ## What has been tried
 
 It is in use on one radio, KK4DAS's own sBitx v3, on a Raspberry Pi 4. There
 have been contacts in SSB and RADE2, with the clip sent in both, and spots
-from the VE7CC cluster. The logbook has been filled in from QRZ.com. RADE1 has
-not been tried in a contact.
+from the VE7CC cluster. The logbook has been filled in from QRZ.com. Other
+stations have read its callsign in RADE2, it has been seen on qso.freedv.org, and
+RADE2 stations off tune have been held. RADE1 has not been tried in a contact.
