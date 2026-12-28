@@ -534,6 +534,7 @@
 #include "recordings_page.h"
 #include "qrz.h"
 #include "qrz_ft8.h"
+#include "qso_call.h"
 #include "freedv_view.h"
 #include "reporter.h"
 #include "sha256.h"
@@ -1765,6 +1766,8 @@ static void drop_all_bins(void) {
 static void show_values(void) {
 	int i;
 
+	if (is_on("TX") && !strcmp(value_of("MODE"), "RADE2"))
+		qso_call_sent(dial_hz);
 	if (focus != ON_FREQUENCY && !is_row_shown(&rows[focus]))
 		focus = ON_FREQUENCY;
 	if (focus == ON_FREQUENCY)
@@ -1825,14 +1828,33 @@ static const char *station_here(void) {
 	return station;
 }
 
+// what the log's entry has beside CALL
+static int is_of_the_entry(const char *control) {
+	static const char *const names[] = {
+		"SENT", "RECV", "EXCH", "NR", "LOG_GRID", "LOG_STATE", "LOG_NAME", "LOG_QTH",
+		"LOG_COMMENT",
+	};
+	size_t i;
+
+	for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+		if (!strcmp(control, names[i]))
+			return 1;
+	}
+	return 0;
+}
+
 // a line of the logbook's may be longer than a control and its value: a field of
 // an entry goes with the entry's number and the field's name before it, and
 // send_line() would cut the end off it
 static void send_from_log(const char *word, const char *rest) {
 	char line[LINE_MAX_LENGTH];
 
-	if (!strcmp(word, "CALL"))
+	if (!strcmp(word, "CALL")) {
 		keep_station(rest);
+		qso_call_written(rest);
+	}
+	if (rest[0] != 0 && is_of_the_entry(word))
+		qso_call_entry_begun();
 	if (writer == NULL)
 		return;
 	snprintf(line, sizeof(line), "%.*s %.*s\n", CONTROL_NAME_MAX - 1, word,
@@ -2386,6 +2408,8 @@ static void take_all_controls(void) {
 	look_up_what_ft8_logged();
 }
 
+static void log_who_is_heard(const char *callsign);
+
 static void handle_line(const char *name, char *value) {
 	struct known *k;
 
@@ -2393,8 +2417,10 @@ static void handle_line(const char *name, char *value) {
 		return;
 	// the logbook's window takes what is its own of every line
 	logbook_window_took(name, value);
-	if (!strcmp(name, "CALL"))
+	if (!strcmp(name, "CALL")) {
 		keep_station(value);
+		qso_call_written(value);
+	}
 	cluster_view_took(name, value);
 	reporter_took(name, value);
 	if (!strcmp(name, "LOG") || !strcmp(name, "LOG_LIST"))
@@ -2471,6 +2497,8 @@ static void handle_line(const char *name, char *value) {
 	if (!strcmp(name, RADE_HEARD_CONTROL) || !strcmp(name, RADE_STATUS_CONTROL)
 			|| !strcmp(name, "MODE"))
 		show_rade(!strcmp(name, RADE_HEARD_CONTROL));
+	if (!strcmp(name, RADE_HEARD_CONTROL))
+		log_who_is_heard(value);
 	if (!strcmp(name, UPDATE_STATUS_CONTROL))
 		update_view_take(value);
 	if (!strcmp(name, "FREQ"))
@@ -2510,6 +2538,7 @@ static void disconnect(const char *why) {
 	writer = NULL;
 	g_clear_object(&connection);
 	reporter_radio_lost();
+	qso_call_radio_lost();
 	through = NOT_THROUGH;
 	snprintf(text, sizeof(text), "%s: %s; trying again", radio_name, why);
 	show_status(text);
@@ -5610,7 +5639,7 @@ static void create_list(void) {
 
 // the station is put in CALL, to be logged, and for the macros. The logbook's
 // window has its own copy once it has been opened, and until then takes this
-static void put_in_call(const char *callsign) {
+static void write_call(const char *callsign) {
 	struct known *call = find_known("CALL");
 
 	if (call == NULL)
@@ -5619,6 +5648,21 @@ static void put_in_call(const char *callsign) {
 	send_line("CALL", callsign);
 	keep_station(callsign);
 	logbook_window_set_call(callsign);
+}
+
+static void put_in_call(const char *callsign) {
+	write_call(callsign);
+	qso_call_chosen(callsign, dial_hz);
+}
+
+// RADE2 has read a callsign, which is the log's if qso_call.c says so. One that
+// comes while CALL is being typed is let go
+static void log_who_is_heard(const char *callsign) {
+	if (strcmp(value_of("MODE"), "RADE2") || !strcmp(callsign, RADE_NOBODY)
+			|| logbook_window_is_typing_call())
+		return;
+	if (qso_call_heard(callsign, dial_hz))
+		write_call(callsign);
 }
 
 // a spot was tapped. The frequency goes before the mode: the radio keeps the

@@ -73,7 +73,8 @@
 // plugged into the radio works too: Enter or Escape takes what is typed.
 //
 // A spot tapped in the DX tab puts its callsign in CALL, as KK4DAS asked on
-// 26 December 2026. The other fields are left as they are.
+// 26 December 2026. The other fields are left as they are. So does a station that
+// is heard in RADE2, as qso_call.c has it, but not while CALL is being typed.
 //
 // "?" searches the logbook for the callsign in CALL, or the beginning of
 // one; an empty CALL lists every station. The author's rule is that the
@@ -1273,6 +1274,10 @@ static void create_window(GtkWindow *main_window) {
 
 int logbook_window_is_open(void) {
 	return window != NULL && gtk_widget_get_visible(window);
+}
+
+int logbook_window_is_typing_call(void) {
+	return logbook_window_is_open() && editing == CALL_FIELD;
 }
 
 // the caller has put this in CALL on the radio, which does not tell the client
