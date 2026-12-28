@@ -16,6 +16,9 @@ your radio key.
   buttons beside RX.
 - **DX cluster spots** in a tab beside the controls: tap one to tune to it. It
   is off until you choose a cluster.
+- **A fuller logbook**: locator, state, town, name and comments, entries that
+  can be opened and edited, and LOOKUP, which fills them in from QRZ.com with
+  your own login there. FT8 contacts are looked up by themselves.
 - **RADE2 on USB on every band**, as FreeDV 3.0 has it.
 - **RADE1, RADE2 and VOIP keep hearing** when you tune across 10 MHz.
 - **The crystal's calibration**, `[tcxo] cal` in `hw_settings.ini`, is used.
@@ -37,6 +40,9 @@ bad.
   panel looks and works as it did.
 - Below 10 MHz the front panel shades RADE2 on the wrong side. What is sent and
   heard is right.
+- SAVE and WIPE on the front panel's LOG screen may do nothing. That is so in
+  Farhan's too, and is [reported to him](https://github.com/afarhan/zbitxre/issues/6).
+  Log from the window.
 - Building takes longer than on an sBitx.
 
 ## Install it
@@ -79,4 +85,5 @@ settings and the calibration from before is kept in
 
 It is in use on one radio, KK4DAS's own sBitx v3, on a Raspberry Pi 4. There
 have been contacts in SSB and RADE2, with the clip sent in both, and spots
-from the VE7CC cluster. RADE1 has not been tried in a contact.
+from the VE7CC cluster. The logbook has been filled in from QRZ.com. RADE1 has
+not been tried in a contact.
