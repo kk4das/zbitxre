@@ -287,6 +287,10 @@
 // and the window has not yet is the terminal behind TERM, which is shown
 // dim and does nothing. The window has no MENU button.
 //
+// The window, and not the radio, looks stations up on QRZ.com, qrz.c, with the
+// owner's login there: for the logbook when it is asked to, and by itself for
+// what FT8 has logged, qrz_ft8.c.
+//
 // A control has its name over its value, in cyan, in the middle of its
 // tile with a little room above it: the author found the names too small
 // and too faint in grey at the tiles' corners. The frequency's two lines
@@ -519,6 +523,8 @@
 #include "cluster_page.h"
 #include "spot_page.h"
 #include "recordings_page.h"
+#include "qrz.h"
+#include "qrz_ft8.h"
 #include "sha256.h"
 
 #define DEFAULT_RADIO "sbitx.local"
@@ -528,6 +534,8 @@
 #define NONCE_BYTES 16
 #define CHALLENGE_ROOM 72
 #define KEY_FOLDER_MODE 0700
+#define QRZ_FILE "qrz.ini"
+#define DETAILS_CONTROL "LOG_GRID"
 #define KEY_FILE_MODE 0600
 #define PATH_ROOM 512
 #define STRETCH_ROUNDS 50000
@@ -1717,10 +1725,19 @@ static const char *station_here(void) {
 	return station;
 }
 
+// a line of the logbook's may be longer than a control and its value: a field of
+// an entry goes with the entry's number and the field's name before it, and
+// send_line() would cut the end off it
 static void send_from_log(const char *word, const char *rest) {
+	char line[LINE_MAX_LENGTH];
+
 	if (!strcmp(word, "CALL"))
 		keep_station(rest);
-	send_line(word, rest);
+	if (writer == NULL)
+		return;
+	snprintf(line, sizeof(line), "%.*s %.*s\n", CONTROL_NAME_MAX - 1, word,
+		LINE_MAX_LENGTH - CONTROL_NAME_MAX - 2, rest);
+	g_output_stream_write_all(writer, line, strlen(line), NULL, NULL, NULL);
 }
 
 // the radio is sent where the receiver listens
@@ -2256,9 +2273,23 @@ static void recorder_refused(const char *error) {
 	}
 }
 
+static void look_up_what_ft8_logged(void) {
+	if (find_known(DETAILS_CONTROL) != NULL)
+		qrz_ft8_ask_the_radio();
+}
+
+// the radio has said what it has. One from before the logbook had the details
+// is not asked what it wants looked up
+static void take_all_controls(void) {
+	make_list();
+	look_up_what_ft8_logged();
+}
+
 static void handle_line(const char *name, char *value) {
 	struct known *k;
 
+	if (qrz_ft8_took(name, value))
+		return;
 	// the logbook's window takes what is its own of every line
 	logbook_window_took(name, value);
 	if (!strcmp(name, "CALL"))
@@ -2279,7 +2310,7 @@ static void handle_line(const char *name, char *value) {
 		if (strcmp(value, "END"))
 			take_schema_line(value);
 		else
-			make_list();
+			take_all_controls();
 		return;
 	}
 	if (!strcmp(name, "MESSAGE")) {
@@ -5677,6 +5708,14 @@ static GtkWidget *create_window(void) {
 	return window;
 }
 
+static void begin_qrz(void) {
+	char *path = g_build_filename(g_get_user_config_dir(), "zbitx", QRZ_FILE, NULL);
+
+	qrz_ft8_begin(send_from_log);
+	qrz_begin(path, look_up_what_ft8_logged);
+	g_free(path);
+}
+
 int main(int argc, char **argv) {
 	GtkWidget *window;
 	const char *seen = getenv(SEEN_ENV);
@@ -5716,6 +5755,7 @@ int main(int argc, char **argv) {
 	gtk_widget_show_all(window);
 	show_values();
 	cluster_view_begin();
+	begin_qrz();
 
 	g_timeout_add(CLOCK_SHOWN_EVERY_MS, show_clock, NULL);
 	open_knobs();

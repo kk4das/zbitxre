@@ -2095,6 +2095,9 @@ int main(int argc, char **argv) {
 	recorder_on_say(panel_say);
 	if (recorder_open(RECORDER_FOLDER, RECORDER_CLIP_FILE) < 0)
 		printf("nothing can be recorded: the recorder did not open\n");
+	// the last of the controls; logger.c says why
+	if (logger_open_details() < 0)
+		printf("the logbook's details cannot be written: too many controls\n");
 	settings_set_extras(radio_save_bands, radio_load_band);
 	settings_load(SETTINGS_FILE);
 	control_on_change(on_control_changed);
