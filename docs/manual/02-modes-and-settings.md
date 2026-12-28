@@ -314,6 +314,8 @@ whether you have worked them before.
 
 In the GTK client a second line has the station's details: **GRID**,
 **STATE**, **NAME**, **QTH** and **COMMENT**. An entry needs none of them.
+Type them, or let **LOOKUP** at the end of the line fill them in from QRZ;
+see "Details from QRZ.com" below.
 
 **In RADE2 the GTK client fills in CALL** with the callsign it hears. Before a
 contact it follows whoever is heard. The first station heard after you transmit
@@ -323,8 +325,6 @@ nor is CALL once you have filled in a report or a name. Look at CALL before you
 SAVE: if another station was heard first after your over, it is that one's. A
 station still talking after you saved its entry is not put in again. SENT and RECV
 are yours to fill in.
-Type them, or let **LOOKUP** at the end of the line fill them in from QRZ;
-see "Details from QRZ.com" below.
 
 FT8 logs its contacts by itself.
 
