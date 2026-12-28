@@ -99,7 +99,8 @@ HOST_TESTS  = $(BUILD)/test_si5351_math $(BUILD)/test_am $(BUILD)/test_link \
 # the link to a DX cluster is the window's, and is GLib's sockets. A radio
 # without GLib's headers has no window to build, and goes without this test
 GLIB_TESTS := $(shell pkg-config --exists gio-2.0 2>/dev/null && echo \
-	$(BUILD)/test_cluster_link $(BUILD)/test_cluster_settings $(BUILD)/test_qrz)
+	$(BUILD)/test_cluster_link $(BUILD)/test_cluster_settings $(BUILD)/test_qrz \
+	$(BUILD)/test_reporter)
 RADIO_TESTS = $(BUILD)/test_si5351 $(BUILD)/test_board $(BUILD)/test_audio \
 	$(BUILD)/test_panel
 TOOLS       = sdr
@@ -384,16 +385,19 @@ CLUSTER_PARTS = clients/gtk/cluster_view.c clients/gtk/cluster_page.c \
 QRZ_PARTS = clients/gtk/qrz.c clients/gtk/qrz_answer.c clients/gtk/qrz_settings.c \
 	clients/gtk/qrz_ft8.c
 QRZ_HEADERS = $(QRZ_PARTS:.c=.h)
+# the station on FreeDV Reporter
+REPORTER_PARTS = clients/gtk/reporter.c clients/gtk/reporter_link.c
+REPORTER_HEADERS = $(REPORTER_PARTS:.c=.h)
 GUI_PARTS = clients/gtk/knob.c clients/gtk/logbook_window.c clients/gtk/log_entry_page.c \
 	clients/gtk/keyboard.c $(QRZ_PARTS) clients/gtk/qrz_page.c \
-	$(CLUSTER_PARTS) clients/gtk/recordings_page.c wav_file.c \
+	$(CLUSTER_PARTS) $(REPORTER_PARTS) clients/gtk/recordings_page.c wav_file.c \
 	wifi.c hw/gpio.c hw/board.c \
 	clients/remote/sha256.c
 
 $(GUI): clients/gtk/zbitx_gui.c $(GUI_PARTS) clients/gtk/knob.h \
 		clients/gtk/cluster_view.h clients/gtk/cluster_page.h clients/gtk/spot_page.h clients/gtk/cluster_settings.h clients/gtk/cluster_link.h \
 		clients/gtk/spots.h clients/gtk/countries.h clients/gtk/recordings_page.h wav_file.h \
-		clients/gtk/logbook_window.h clients/gtk/log_entry_page.h clients/gtk/keyboard.h $(QRZ_HEADERS) clients/gtk/qrz_page.h wifi.h hw/gpio.h hw/board.h \
+		clients/gtk/logbook_window.h clients/gtk/log_entry_page.h clients/gtk/keyboard.h $(QRZ_HEADERS) $(REPORTER_HEADERS) clients/gtk/qrz_page.h wifi.h hw/gpio.h hw/board.h \
 		clients/remote/sha256.h
 	$(CC) $(CFLAGS) -Iclients/gtk -Iclients/remote $$(pkg-config --cflags gtk+-3.0) -o $@ clients/gtk/zbitx_gui.c \
 		$(GUI_PARTS) $$(pkg-config --libs gtk+-3.0) -lpthread -lm
@@ -461,6 +465,12 @@ $(BUILD)/test_cluster_settings: tests/test_cluster_settings.c \
 $(BUILD)/test_qrz: tests/test_qrz.c $(QRZ_PARTS) $(QRZ_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -DRETRY_FIRST_S=1 -Iclients/gtk $$(pkg-config --cflags gio-2.0) -o $@ \
 		tests/test_qrz.c $(QRZ_PARTS) $$(pkg-config --libs gio-2.0)
+
+# its waits for a mode or a dial to settle are short here
+$(BUILD)/test_reporter: tests/test_reporter.c $(REPORTER_PARTS) $(REPORTER_HEADERS) | $(BUILD)
+	$(CC) $(CFLAGS) -DMODE_SETTLES_MS=200 -DDIAL_SETTLES_MS=200 -DHEARD_EVERY_MS=100 \
+		-Iclients/gtk $$(pkg-config --cflags gio-2.0) -o $@ \
+		tests/test_reporter.c $(REPORTER_PARTS) $$(pkg-config --libs gio-2.0)
 
 $(BUILD)/test_sha256: tests/test_sha256.c clients/remote/sha256.c clients/remote/sha256.h \
 		| $(BUILD)
