@@ -32,7 +32,8 @@ HW_HEADERS  = hw/i2c.h hw/si5351.h hw/gpio.h hw/board.h hw/audio.h hw/panel.h hw
 	$(LINK_HEADERS)
 DSP_HEADERS = dsp/sdr.h modem.h control.h macros.h messages.h rtp_audio.h rtp_microphone.h rtp_voip.h recorder.h wav_file.h modems/cw_keyer.h \
 	modems/cw_text.h modems/modem_cw.h modems/ft8_monitor.h modems/ft8_signal.h modems/modem_ft8.h \
-	modems/ft8_callsign_hash.h modems/modem_jtty.h dsp/rade_codec.h dsp/rade_text.h
+	modems/ft8_callsign_hash.h modems/modem_jtty.h dsp/rade_codec.h dsp/rade_text.h \
+	crystal_check.h dsp/carrier.h
 HW          = hw/i2c.c hw/si5351.c hw/gpio.c hw/board.c hw/audio.c hw/panel.c hw/key.c \
 	hw/radio_clock.c hw/swr_bridge.c \
 	$(LINK)
@@ -81,7 +82,7 @@ RADE_LIB    = $(patsubst %,$(BUILD)/rade_c_%.o,$(RADE_C_FILES)) \
 	$(patsubst %,$(BUILD)/opus_dnn_%.o,$(OPUS_DNN_FILES)) \
 	$(patsubst %,$(BUILD)/opus_top_%.o,$(OPUS_TOP_FILES)) \
 	$(BUILD)/rade_codec.o $(BUILD)/rade_text.o
-DSP         = core_sdr.c control.c macros.c messages.c rtp_audio.c rtp_microphone.c rtp_voip.c recorder.c wav_file.c dsp/filter.c dsp/vfo.c $(KISS_FFT) \
+DSP         = core_sdr.c crystal_check.c dsp/carrier.c control.c macros.c messages.c rtp_audio.c rtp_microphone.c rtp_voip.c recorder.c wav_file.c dsp/filter.c dsp/vfo.c $(KISS_FFT) \
 	$(MODEMS) $(MODEM_LIST) $(FT8_LIB) $(JTTY_LIB) $(RADE_LIB)
 RADIO_LIBS  = -lasound -lpthread -lm
 
@@ -151,6 +152,7 @@ check: $(HOST_TESTS) $(GLIB_TESTS) data/cw.mc data/jtty.mc
 	$(BUILD)/test_wav_file
 	$(BUILD)/test_recorder
 	$(BUILD)/test_recorder zbitx
+	$(BUILD)/test_crystal_check
 	$(BUILD)/test_telephone
 	$(BUILD)/test_cat
 	$(BUILD)/test_rade_text
@@ -223,6 +225,10 @@ $(BUILD)/test_am: tests/test_am.c $(DSP) $(STAND_INS) $(DSP_HEADERS) $(HW_HEADER
 
 $(BUILD)/test_sbitxv3: tests/test_sbitxv3.c $(DSP) $(STAND_INS) $(DSP_HEADERS) $(HW_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ tests/test_sbitxv3.c $(DSP) $(STAND_INS) -lpthread -lm
+
+$(BUILD)/test_crystal_check: tests/test_crystal_check.c $(DSP) $(STAND_INS) $(DSP_HEADERS) \
+		$(HW_HEADERS) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ tests/test_crystal_check.c $(DSP) $(STAND_INS) -lpthread -lm
 
 $(BUILD)/test_cw_decoder: tests/test_cw_decoder.c $(DSP) $(STAND_INS) $(DSP_HEADERS) \
 		$(HW_HEADERS) | $(BUILD)

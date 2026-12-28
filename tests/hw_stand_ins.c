@@ -37,9 +37,11 @@
 #include "board.h"
 #include "key.h"
 #include "sdr.h"
+#include "si5351.h"
 #include "hw_stand_ins.h"
 
 #define PINS 64
+#define SI5351_REGISTERS 256
 #define PIN_IS_HIGH 1
 
 #define KEY_EVENTS_MAX 64
@@ -50,6 +52,7 @@ static audio_block_fn radio_block;
 static int pin_level[PINS];
 static long pin_changed_at[PINS];
 static long pin_changes;
+static uint8_t si5351_registers[SI5351_REGISTERS];
 
 static const struct board *key_board;
 static struct key_event key_events[KEY_EVENTS_MAX];
@@ -114,11 +117,17 @@ void i2c_close(void) {
 }
 
 int i2c_write(uint8_t address, uint8_t reg, const uint8_t *values, int count) {
-	(void)address;
-	(void)reg;
-	(void)values;
-	(void)count;
+	int i;
+
+	for (i = 0; address == SI5351_ADDRESS && i < count && reg + i < SI5351_REGISTERS; i++)
+		si5351_registers[reg + i] = values[i];
 	return 0;
+}
+
+// what the Si5351 was last given in a register, so that a test can work out
+// from the chip's own numbers what it would be putting out
+uint8_t hw_stand_in_si5351_register(int reg) {
+	return si5351_registers[reg];
 }
 
 int i2c_receive(uint8_t address, uint8_t *bytes, int count) {

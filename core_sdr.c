@@ -200,6 +200,7 @@
 #include "rtp_microphone.h"
 #include "rtp_voip.h"
 #include "recorder.h"
+#include "crystal_check.h"
 #include "kiss_fft.h"
 
 static int center_bin = 512;
@@ -1143,6 +1144,9 @@ static int is_speech_going_out(void){
 }
 
 static void sound_block(struct audio_block *block){
+	// the crystal is checked from the samples as the card gave them;
+	// crystal_check.c says how
+	crystal_check_take(block->from_receiver, block->frames, atomic_load(&in_tx));
 	for (int i = 0; i < block->frames; i++){
 		input_rx_halved[i] = block->from_receiver[i] / 2;
 		input_mic_halved[i] = block->from_microphone[i] / 2;
