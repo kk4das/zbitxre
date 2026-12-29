@@ -488,6 +488,7 @@ table is the list in the source when this chapter was written, for reference.
 | RADIO | `TX` | choice | `OFF/ON` | Refused in modes that do not transmit. See "Transmitting" below. |
 | VOICE | `MIC` | number | 0–100 | |
 | VOICE | `BW_VOICE` | number | 300–3000, step 50 | `modems/modem_ssb.c` |
+| VOICE | `COMP` | number | 0–10 | The speech compressor, in USB and LSB; 0 is off. `modems/modem_ssb.c` |
 | RECORDER | `RECORD` | choice | `OFF/ON` | A contact recorded, both sides. `recorder.c` |
 | RECORDER | `CLIP` | choice | `IDLE/REC/HEAR/SEND` | The voice clip. `SEND` transmits it, and the radio then says `TX ON`, and at the end `CLIP IDLE` and `TX OFF`. REC and SEND are refused in a mode that does not transmit speech, and all three while the radio transmits. |
 | RECORDER | `CLIP_SECONDS` | number | 0–60 | How long the clip is, 0 for none. Cannot be set. |

@@ -31,7 +31,8 @@ the radio back to receive first.
 ![LSB on the 40 metre net, 7.150 MHz](images/window-lsb.png)
 
 The list has **BW**, the width of what you hear: the low edge stays at
-300 Hz and BW moves the top edge, from 300 to 3000 Hz. The bottom row has
+300 Hz and BW moves the top edge, from 300 to 3000 Hz. In USB and LSB, **COMP**,
+the speech compressor, is under it. The bottom row has
 **MIC**, the microphone's gain, and **TX** and **RX**.
 
 To talk, hold the microphone's PTT, or tap **TX**; let go, or tap **RX**, to
@@ -42,6 +43,14 @@ meter shows the power and the SWR.
   DRIVE gives about the same power on every band.
 - **MIC** sets how hard your voice drives the transmitter. Raise it until
   the power meter peaks on your speech, and no further.
+- **COMP** makes your voice stronger between its peaks, so that it is easier to
+  copy, while the peaks stay where they are. At 0 it is off. Set MIC first, then
+  try 3 to 6, and up to 10 for a weak path. From 1 up, the peaks are also held
+  at a level the transmitter takes cleanly, so on the power meter the peaks may
+  read lower than with COMP at 0. The noise of the room comes up with your
+  voice, by about as many dB as the number, and the transmitter runs warmer. If
+  you call close and loud, turn MIC down: COMP can hold such speech, but it
+  sounds rough. It is for USB and LSB only.
 - **AM** transmits a carrier with both sidebands, out to 3 kHz either side.
   The carrier alone is a quarter of the power at the peaks of full
   modulation, which is as far as MIC can take it.
@@ -63,8 +72,9 @@ RADE1 and RADE2:
 
 While one of the three is at work it shows the seconds, and a tap on any of
 them stops it. The clip is kept when the radio is switched off. It is as loud
-on the air as you were when you recorded it: MIC counts then, and DRIVE when
-it is sent.
+on the air as you were when you recorded it: MIC counts then, and DRIVE and
+COMP when it is sent. CLIP REC and CLIP HEAR show and play your voice as it is,
+without COMP.
 
 ### Recording a contact
 

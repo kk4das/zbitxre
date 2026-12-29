@@ -33,7 +33,7 @@ HW_HEADERS  = hw/i2c.h hw/si5351.h hw/gpio.h hw/board.h hw/audio.h hw/panel.h hw
 DSP_HEADERS = dsp/sdr.h modem.h control.h macros.h messages.h rtp_audio.h rtp_microphone.h rtp_voip.h recorder.h wav_file.h modems/cw_keyer.h \
 	modems/cw_text.h modems/modem_cw.h modems/ft8_monitor.h modems/ft8_signal.h modems/modem_ft8.h \
 	modems/ft8_callsign_hash.h modems/modem_jtty.h dsp/rade_codec.h dsp/rade_text.h \
-	crystal_check.h dsp/carrier.h dsp/card_clock.h
+	crystal_check.h dsp/carrier.h dsp/card_clock.h dsp/speech_compressor.h
 HW          = hw/i2c.c hw/si5351.c hw/gpio.c hw/board.c hw/audio.c hw/panel.c hw/key.c \
 	hw/radio_clock.c hw/swr_bridge.c \
 	$(LINK)
@@ -82,7 +82,7 @@ RADE_LIB    = $(patsubst %,$(BUILD)/rade_c_%.o,$(RADE_C_FILES)) \
 	$(patsubst %,$(BUILD)/opus_dnn_%.o,$(OPUS_DNN_FILES)) \
 	$(patsubst %,$(BUILD)/opus_top_%.o,$(OPUS_TOP_FILES)) \
 	$(BUILD)/rade_codec.o $(BUILD)/rade_text.o
-DSP         = core_sdr.c crystal_check.c dsp/carrier.c dsp/card_clock.c control.c macros.c messages.c rtp_audio.c rtp_microphone.c rtp_voip.c recorder.c wav_file.c dsp/filter.c dsp/vfo.c $(KISS_FFT) \
+DSP         = core_sdr.c crystal_check.c dsp/carrier.c dsp/card_clock.c dsp/speech_compressor.c control.c macros.c messages.c rtp_audio.c rtp_microphone.c rtp_voip.c recorder.c wav_file.c dsp/filter.c dsp/vfo.c $(KISS_FFT) \
 	$(MODEMS) $(MODEM_LIST) $(FT8_LIB) $(JTTY_LIB) $(RADE_LIB)
 RADIO_LIBS  = -lasound -lpthread -lm
 
@@ -96,7 +96,8 @@ HOST_TESTS  = $(BUILD)/test_si5351_math $(BUILD)/test_am $(BUILD)/test_link \
 	$(BUILD)/test_rtp_microphone $(BUILD)/test_rtp_voip $(BUILD)/test_telephone $(BUILD)/test_cat \
 	$(BUILD)/test_rade_text $(BUILD)/test_rade_codec $(BUILD)/test_rade $(BUILD)/test_jtty \
 	$(BUILD)/test_countries $(BUILD)/test_spots \
-	$(BUILD)/test_wav_file $(BUILD)/test_recorder $(BUILD)/test_speech_compressor
+	$(BUILD)/test_wav_file $(BUILD)/test_recorder $(BUILD)/test_speech_compressor \
+	$(BUILD)/test_comp
 # the link to a DX cluster is the window's, and is GLib's sockets. A radio
 # without GLib's headers has no window to build, and goes without this test
 GLIB_TESTS := $(shell pkg-config --exists gio-2.0 2>/dev/null && echo \
@@ -153,6 +154,7 @@ check: $(HOST_TESTS) $(GLIB_TESTS) data/cw.mc data/jtty.mc
 	$(BUILD)/test_recorder
 	$(BUILD)/test_recorder zbitx
 	$(BUILD)/test_speech_compressor
+	$(BUILD)/test_comp
 	$(BUILD)/test_crystal_check
 	$(BUILD)/test_crystal_control
 	$(BUILD)/test_telephone
@@ -442,7 +444,6 @@ $(BUILD)/test_rtp_microphone: tests/test_rtp_microphone.c rtp_microphone.c rtp_m
 		rtp_voip.c rtp_voip.h rtp_audio.h | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ tests/test_rtp_microphone.c rtp_microphone.c rtp_voip.c -lm
 
-# the speech compressor is not in the radio yet: only its test is built
 $(BUILD)/test_speech_compressor: tests/test_speech_compressor.c dsp/speech_compressor.c \
 		dsp/speech_compressor.h dsp/filter.c dsp/sdr.h wav_file.c wav_file.h $(KISS_FFT) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ tests/test_speech_compressor.c dsp/speech_compressor.c dsp/filter.c \
@@ -455,6 +456,11 @@ $(BUILD)/test_wav_file: tests/test_wav_file.c wav_file.c wav_file.h | $(BUILD)
 $(BUILD)/test_recorder: tests/test_recorder.c $(SDR_SOURCES) $(STAND_INS) $(DSP_HEADERS) \
 		$(HW_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -Itools -o $@ tests/test_recorder.c $(filter-out tools/sdr.c,$(SDR_SOURCES)) \
+		$(STAND_INS) hw/panel.c hw/swr_bridge.c $(LINK) -lpthread -lm -lsqlite3
+
+$(BUILD)/test_comp: tests/test_comp.c $(SDR_SOURCES) $(STAND_INS) $(DSP_HEADERS) \
+		$(HW_HEADERS) | $(BUILD)
+	$(CC) $(CFLAGS) -Itools -o $@ tests/test_comp.c $(filter-out tools/sdr.c,$(SDR_SOURCES)) \
 		$(STAND_INS) hw/panel.c hw/swr_bridge.c $(LINK) -lpthread -lm -lsqlite3
 
 $(BUILD)/test_rtp_voip: tests/test_rtp_voip.c rtp_voip.c rtp_voip.h rtp_microphone.c \

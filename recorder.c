@@ -83,7 +83,8 @@
 // is sent: KK4DAS asked for it. recorder_clip_envelope() works it out, from
 // the clip as it grows and in the thread that asks. The speech is kept to the
 // 300 to 3000 Hz that the transmitter sends, and drawn to the scale of USB and
-// LSB, so that a clip looks when it is made as it will when it is sent. In AM
+// LSB, so that a clip looks when it is made as it will when it is sent, with
+// COMP at 0: COMP works on what is sent, and the clip is kept as spoken. In AM
 // and RADE it is still the speech that is drawn, and not the carrier or
 // RADE's signal, which say little of how one speaks.
 //
