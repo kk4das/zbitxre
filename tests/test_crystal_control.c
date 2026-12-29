@@ -66,6 +66,13 @@ static int is_said(const char *name, const char *begins) {
 	return !strncmp(control_get(name), begins, strlen(begins));
 }
 
+static int ends_in(const char *name, const char *ending) {
+	const char *value = control_get(name);
+	size_t length = strlen(value);
+
+	return length >= strlen(ending) && !strcmp(value + length - strlen(ending), ending);
+}
+
 static void write_file(const char *path, const char *text) {
 	FILE *file = fopen(path, "w");
 
@@ -184,6 +191,9 @@ static void check_lending(void) {
 	now_ms += ELEVEN_MINUTES_MS;
 	crystal_control_poll(now_ms);
 	expect(oscillator_frequency() == was_at + 1000, "left alone, the radio is given back");
+	expect(ask("TEST 10000000 wwv") < 0 && ask("TEST 10000000 ") < 0
+			&& ask("TEST 10000000 WWV 5") < 0 && ask("TEST 10000000 LONGERWORD") < 0,
+		"a source that is not one short word in capitals is refused");
 	expect(ask("TEST 100") < 0 && ask("TEST") < 0 && ask("TEST 1e7") < 0,
 		"what is no frequency is refused");
 	expect(set("CAL_STATUS", "GOOD 1 0 0 0 26000000") < 0 && ask("SET") < 0,
@@ -211,10 +221,15 @@ static void check_setting(void) {
 	expect(is_said("CAL_STATUS", "GOOD 10000000 0.0")
 			|| is_said("CAL_STATUS", "GOOD 10000000 -0.0"),
 		"and it is with a sound card that is 200 ppm fast");
+	ask("TEST 10000000 TINYSA");
+	run(10000000, 25000850, BLOCKS_AT_MOST);
+	expect(is_said("CAL_STATUS", "GOOD 10000000 ") && ends_in("CAL_STATUS", " 200 TINYSA"),
+		"and the result says where the carrier was from");
 	hw_stand_in_card_clock(1500);
 	test_at_10_mhz(10000000, 25000869);
 	expect(is_said("CAL_STATUS", "CARD") && ask("SET") < 0,
 		"a sound card that can not be timed sets nothing");
+	expect(ends_in("CAL_STATUS", " OTHER"), "a source that was not told is OTHER");
 	hw_stand_in_card_clock(0);
 	expect(ask("PREVIOUS") == 0 && is_said("CAL_CRYSTAL", "25000869 25000850")
 			&& si5351_crystal() == 25000869

@@ -11,7 +11,9 @@
 // THE CONTROLS, in a group of their own, CRYSTAL:
 //
 //   CAL_DO       what is to be done:
-//                  TEST 10000000   listen to the carrier at so many hertz
+//                  TEST 10000000 WWV
+//                                  listen to the carrier at so many hertz,
+//                                  which is from WWV
 //                  STOP            stop listening
 //                  SET             use the crystal just measured
 //                  PREVIOUS        go back to the one before
@@ -22,13 +24,20 @@
 //                  IDLE
 //                  LISTENING <carrier hz> <seconds so far>
 //                  GOOD <carrier hz> <off by, ppm> <dB> <spread hz> <crystal>
-//                       <how fast the sound card's clock is, ppm>
+//                       <how fast the sound card's clock is, ppm> <source>
 //                and, in the same form as GOOD but not to be set, WEAK,
 //                UNCLEAR, UNSTEADY, STRONG, FAR and, when the sound card's
 //                clock could not be timed, CARD; and
 //                  SPOILED         the radio was tuned meanwhile
 //                  IN_USE <crystal>
 //                "Off by" is plus when the radio reads high.
+//
+// The source is a word for where the carrier comes from, and the radio only
+// repeats it: the page says WWV, CHU, TINYSA or OTHER, and one that is not
+// told is OTHER. KK4DAS asked for it on the evening of 28 December 2026, after
+// testing with WWV and a tinySA by turns on the same frequencies: what the
+// radio prints is kept in /tmp/sdr.out, and there was no telling which was
+// which.
 //
 // THE RADIO IS LENT
 //
@@ -78,6 +87,8 @@
 #define LENT_AT_MOST_MS (10 * 60 * 1000L)
 #define BEGIN_WITHIN_MS 1000
 #define LISTENING_MODE "AM"
+#define SOURCE_ROOM 9
+#define SOURCE_UNSAID "OTHER"
 
 static char settings_path[PATH_ROOM];
 static char copy_path[PATH_ROOM];
@@ -85,6 +96,7 @@ static long poll_ms;
 static long asked_ms;
 static int is_begin_due;
 static uint32_t reference_hz;
+static char source[SOURCE_ROOM];
 static uint32_t measured_hz;
 static int seconds_said;
 
@@ -132,11 +144,27 @@ static void say_seconds(int seconds) {
 	say(text);
 }
 
-static int begin_test(const char *hz_text, char *why, int room) {
-	char *end;
-	long hz = strtol(hz_text, &end, 10);
+static int is_a_source(const char *word) {
+	size_t length = strlen(word);
 
-	if (*end != 0 || hz < (long)CRYSTAL_CHECK_REFERENCE_MIN_HZ
+	return length > 0 && length < SOURCE_ROOM
+		&& strspn(word, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") == length;
+}
+
+static int begin_test(const char *hz_and_source, char *why, int room) {
+	const char *from = SOURCE_UNSAID;
+	char *end;
+	long hz = strtol(hz_and_source, &end, 10);
+
+	if (*end == ' ') {
+		from = end + 1;
+		if (!is_a_source(from)) {
+			snprintf(why, room, "the source is a word of up to 8 capitals");
+			return -1;
+		}
+	} else if (*end != 0)
+		hz = 0;
+	if (hz < (long)CRYSTAL_CHECK_REFERENCE_MIN_HZ
 			|| hz > (long)CRYSTAL_CHECK_REFERENCE_MAX_HZ) {
 		snprintf(why, room, "a frequency from 1 to 30 MHz");
 		return -1;
@@ -148,6 +176,7 @@ static int begin_test(const char *hz_text, char *why, int room) {
 		return -1;
 	}
 	reference_hz = (uint32_t)hz;
+	snprintf(source, sizeof(source), "%s", from);
 	is_begin_due = 1;
 	seconds_said = -1;
 	say_seconds(0);
@@ -261,9 +290,9 @@ static void finish_test(void) {
 	word = word_for(&result);
 	if (!strcmp(word, "GOOD"))
 		measured_hz = result.crystal_hz;
-	snprintf(text, sizeof(text), "%s %u %.3f %.0f %.2f %u %.0f", word, (unsigned)reference_hz,
+	snprintf(text, sizeof(text), "%s %u %.3f %.0f %.2f %u %.0f %s", word, (unsigned)reference_hz,
 		result.error_ppm, result.carrier.strength_db, result.carrier.spread_hz,
-		(unsigned)result.crystal_hz, result.card_ppm);
+		(unsigned)result.crystal_hz, result.card_ppm, source);
 	say(text);
 }
 

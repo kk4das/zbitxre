@@ -492,9 +492,9 @@ table is the list in the source when this chapter was written, for reference.
 | RECORDER | `CLIP` | choice | `IDLE/REC/HEAR/SEND` | The voice clip. `SEND` transmits it, and the radio then says `TX ON`, and at the end `CLIP IDLE` and `TX OFF`. REC and SEND are refused in a mode that does not transmit speech, and all three while the radio transmits. |
 | RECORDER | `CLIP_SECONDS` | number | 0–60 | How long the clip is, 0 for none. Cannot be set. |
 | RECORDER | `LISTEN` | text | | A file of `data/recordings` to play in the speaker, empty for none |
-| CRYSTAL | `CAL_DO` | action | | `TEST 10000000`, `STOP`, `SET`, `PREVIOUS` or `CLOSE`. `crystal_control.c` |
+| CRYSTAL | `CAL_DO` | action | | `TEST 10000000 WWV`, the source being any word of up to 8 capitals and `OTHER` if it is left out, `STOP`, `SET`, `PREVIOUS` or `CLOSE`. `crystal_control.c` |
 | CRYSTAL | `CAL_CRYSTAL` | text | | The Si5351's crystal and the one before it, Hz. Cannot be set. |
-| CRYSTAL | `CAL_STATUS` | text | | How a test goes and what it found, last of all how fast the sound card's clock is in parts per million; `crystal_control.c` has its forms. Cannot be set. |
+| CRYSTAL | `CAL_STATUS` | text | | How a test goes and what it found, then how fast the sound card's clock is in parts per million, and last the source of the carrier; `crystal_control.c` has its forms. Cannot be set. |
 | STATION | `MYCALLSIGN`, `MYGRID` | text | | |
 | STATION | `FT8_OPS` | choice | `NORMAL/RUNNING/POUNCING` | `ft8_qso.c` |
 | STATION | `FT8_REPLY` | choice | `RR73/RRR` | |

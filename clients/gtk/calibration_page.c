@@ -28,8 +28,10 @@
 // The +/- is how steady the carrier was. There are six rows because six are
 // what the radio's screen shows without scrolling.
 //
-// REFERENCE opens a list of WWV's and CHU's frequencies and OTHER, whose
-// frequency is typed. CHU sends on the upper sideband, with its carrier.
+// REFERENCE opens a list of WWV's and CHU's frequencies, and TINYSA and OTHER,
+// whose frequency is typed. CHU sends on the upper sideband, with its carrier.
+// The radio is told which it is, and says it with the result, so that what it
+// prints tells a test of WWV from one of a tinySA on the same frequency.
 //
 // Leaving the page tells the radio, which goes back to where it was.
 
@@ -58,13 +60,14 @@
 struct reference {
 	const char *name;
 	long hz;
+	const char *source;
 };
 
 static const struct reference references[] = {
-	{ "WWV 2.5 MHz", 2500000 }, { "WWV 5 MHz", 5000000 }, { "WWV 10 MHz", 10000000 },
-	{ "WWV 15 MHz", 15000000 }, { "WWV 20 MHz", 20000000 },
-	{ "CHU 3.330 MHz", 3330000 }, { "CHU 7.850 MHz", 7850000 },
-	{ "CHU 14.670 MHz", 14670000 },
+	{ "WWV 2.5 MHz", 2500000, "WWV" }, { "WWV 5 MHz", 5000000, "WWV" },
+	{ "WWV 10 MHz", 10000000, "WWV" }, { "WWV 15 MHz", 15000000, "WWV" },
+	{ "WWV 20 MHz", 20000000, "WWV" }, { "CHU 3.330 MHz", 3330000, "CHU" },
+	{ "CHU 7.850 MHz", 7850000, "CHU" }, { "CHU 14.670 MHz", 14670000, "CHU" },
 };
 #define REFERENCES ((int)(sizeof(references) / sizeof(references[0])))
 
@@ -89,6 +92,9 @@ static GtkWidget *previous_value;
 
 static char reference_name[TEXT_ROOM] = "WWV 10 MHz";
 static long reference_hz = 10000000;
+static const char *reference_source = "WWV";
+// whose frequency is being typed
+static const char *typed_source = "OTHER";
 // UPDATE CAL's or PREVIOUS's word to the radio, while it asks SURE?
 static const char *to_be_sure_of = "";
 static guint sure_timer;
@@ -263,7 +269,7 @@ static void act_on_test(gpointer unused) {
 
 	(void)unused;
 	forget_sure();
-	snprintf(text, sizeof(text), "TEST %ld", reference_hz);
+	snprintf(text, sizeof(text), "TEST %ld %s", reference_hz, reference_source);
 	if (status_is("LISTENING"))
 		snprintf(text, sizeof(text), "STOP");
 	owner.send(CALIBRATION_DO_CONTROL, text);
@@ -291,9 +297,10 @@ static void act_on_previous(gpointer unused) {
 }
 
 // a result is of the reference it was taken with, and goes with it
-static void choose(const char *name, long hz) {
+static void choose(const char *name, long hz, const char *source) {
 	snprintf(reference_name, sizeof(reference_name), "%s", name);
 	reference_hz = hz;
+	reference_source = source;
 	owner.send(CALIBRATION_DO_CONTROL, "STOP");
 	calibration_page_show();
 	owner.show_page(CALIBRATION_PAGE);
@@ -302,11 +309,11 @@ static void choose(const char *name, long hz) {
 static void act_on_choice(gpointer chosen) {
 	const struct reference *r = chosen;
 
-	choose(r->name, r->hz);
+	choose(r->name, r->hz, r->source);
 }
 
-static void act_on_other(gpointer unused) {
-	(void)unused;
+static void act_on_typed(gpointer source) {
+	typed_source = source;
 	owner.type_a_frequency();
 }
 
@@ -323,8 +330,8 @@ void calibration_page_typed(const char *text) {
 			show(result_value, "that is not from 1 to 30 MHz");
 		return;
 	}
-	snprintf(name, sizeof(name), "OTHER %.6f MHz", hz / HZ_PER_MHZ);
-	choose(name, lround(hz));
+	snprintf(name, sizeof(name), "%s %.6f MHz", typed_source, hz / HZ_PER_MHZ);
+	choose(name, lround(hz), typed_source);
 }
 
 static GtkWidget *add_row(const char *name, void (*act)(gpointer data), int opens_more) {
@@ -335,6 +342,15 @@ static GtkWidget *add_row(const char *name, void (*act)(gpointer data), int open
 		owner.row_add_arrow(row);
 	owner.row_add(list, row, act, NULL);
 	return value;
+}
+
+static void add_typed(const char *source) {
+	GtkWidget *value;
+	GtkWidget *row = owner.row_new(source, &value);
+
+	show(value, "type its frequency");
+	owner.row_add_arrow(row);
+	owner.row_add(reference_list, row, act_on_typed, (gpointer)source);
 }
 
 void calibration_page_make(GtkWidget *page_list, GtkWidget *references_list,
@@ -357,10 +373,8 @@ void calibration_page_make(GtkWidget *page_list, GtkWidget *references_list,
 		row = owner.row_new(references[i].name, &value);
 		owner.row_add(reference_list, row, act_on_choice, (gpointer)&references[i]);
 	}
-	row = owner.row_new("OTHER", &value);
-	show(value, "type its frequency");
-	owner.row_add_arrow(row);
-	owner.row_add(reference_list, row, act_on_other, NULL);
+	add_typed("TINYSA");
+	add_typed("OTHER");
 }
 
 void calibration_page_open(void) {

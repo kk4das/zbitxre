@@ -299,7 +299,7 @@ Worked by SET, FREQ CAL, on the radio's own screen; chapter 2 says how.
 
 | Control | Values | Starts at | Kept | What it does |
 |---|---|---|---|---|
-| **CAL_DO** | TEST and a frequency in Hz / STOP / SET / PREVIOUS / CLOSE | — | No (action) | TEST listens to a carrier for a minute. SET uses the crystal it found, if the test was good. PREVIOUS goes back to the one before. CLOSE puts the radio back where it was, as does ten minutes without a word. |
+| **CAL_DO** | TEST, a frequency in Hz and its source / STOP / SET / PREVIOUS / CLOSE | — | No (action) | TEST listens to a carrier for a minute; the source, such as WWV or TINYSA, is repeated with the result. SET uses the crystal it found, if the test was good. PREVIOUS goes back to the one before. CLOSE puts the radio back where it was, as does ten minutes without a word. |
 | **CAL_CRYSTAL** | text | from `hw_settings.ini` | Yes, there | The crystal in use and the one before it, in Hz. It cannot be set. |
 | **CAL_STATUS** | text | IDLE | No | How the test goes and what it found. It cannot be set. |
 
