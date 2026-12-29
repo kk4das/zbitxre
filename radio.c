@@ -598,8 +598,10 @@ static struct control agc = {
 	.value = STARTING_AGC, .apply = apply_agc,
 };
 
+// not NR, which is the logbook's: the exchange sent. A second control of a name
+// is refused, and it was the logbook's that was, with its SAVE and WIPE
 static struct control noise_reduction = {
-	.group = "RADIO", .name = "NR", .kind = CONTROL_NUMBER,
+	.group = "RADIO", .name = "DNR", .kind = CONTROL_NUMBER,
 	.min = 0, .max = NOISE_REDUCTION_MOST, .step = 1,
 	.value = "0", .apply = apply_noise_reduction,
 };

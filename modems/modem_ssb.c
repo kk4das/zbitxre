@@ -4,7 +4,7 @@
 // modem_ssb.c — USB and LSB.
 //
 // The bins are demodulated as one sideband, and the audio goes to the
-// speaker, with the hiss turned down if NR is over 0; radio.c has NR. Which
+// speaker, with the hiss turned down if DNR is over 0; radio.c has DNR. Which
 // sideband is the receiver's mode, set by sdr_request(), so the two modes are
 // one function.
 //

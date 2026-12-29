@@ -52,7 +52,7 @@
 // given the bins. It uses the primitives here to turn them into sound:
 // demod_ssb() and demod_am() carry on from the bins to demodulated audio,
 // filtered and levelled, in the steps of zbitxv2's rx_linear(),
-// reduce_noise() turns the hiss in it down, if the control NR is over 0, and
+// reduce_noise() turns the hiss in it down, if the control DNR is over 0, and
 // speaker_play() sends audio to the speaker. What else it does with the
 // audio, decoding CW or FT8, is its own business.
 //
@@ -876,7 +876,7 @@ void demod_am(complex float *bins, int32_t *baseband_output){
 
 /*
 	the noise under a voice or CW turned down, by as much as the control
-	NR says, in the audio that demod_ssb() or demod_am() has just given.
+	DNR says, in the audio that demod_ssb() or demod_am() has just given.
 	for the modems that are listened to: a decoder is to be given the
 	audio before this. DIGI has no modem of its own and is received by
 	USB's, but it is for decoders, so it is left alone here.

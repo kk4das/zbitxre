@@ -2097,7 +2097,8 @@ int main(int argc, char **argv) {
 	panel_wifi_open();
 	panel_log_open(LOGBOOK_FILE);
 	ft8_qso_open();
-	logger_open();
+	if (logger_open() < 0)
+		printf("the logbook's entry cannot be written: a control of it was refused\n");
 	recorder_on_say(panel_say);
 	if (recorder_open(RECORDER_FOLDER, RECORDER_CLIP_FILE) < 0)
 		printf("nothing can be recorded: the recorder did not open\n");

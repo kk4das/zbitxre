@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// test_nr.c — NR, the noise reduction, in the whole radio.
+// test_nr.c — DNR, the noise reduction, in the whole radio.
 //
 // It needs no radio: the hardware is tests/hw_stand_ins.c's, and the radio
 // program, tools/sdr.c, is taken in whole, as tests/test_comp.c does. What the
@@ -134,7 +134,7 @@ static void listen(const char *mode, const char *nr, int32_t *into) {
 	int b;
 
 	set("MODE", "2TONE");
-	set("NR", nr);
+	set("DNR", nr);
 	run(2);
 	set("MODE", mode);
 	srand(1);
@@ -178,9 +178,9 @@ static void in_digi(void) {
 	int nr;
 
 	for (nr = 0; nr < 2; nr++) {
-		set("NR", "0");
+		set("DNR", "0");
 		if (nr)
-			set("NR", "10");
+			set("DNR", "10");
 		sdr_request(request, answer);
 		srand(1);
 		run(4);
@@ -204,9 +204,9 @@ static void an_over(void) {
 
 	for (nr = 0; nr < 2; nr++) {
 		set("MODE", "2TONE");
-		set("NR", "0");
+		set("DNR", "0");
 		if (nr)
-			set("NR", "6");
+			set("DNR", "6");
 		run(2);
 		set("MODE", "USB");
 		run(MUTED_BLOCKS + SETTLED_BLOCKS);
@@ -232,15 +232,26 @@ static void an_over(void) {
 		}
 	}
 	expect(power(sent[0], OVER_BLOCKS * BLOCK) > 1e6 && !memcmp(sent[0], sent[1], sizeof(sent[0])),
-		"what is transmitted is the same with NR as without");
+		"what is transmitted is the same with DNR as without");
 	printf("          the hiss just after an over is %+.1f dB against before it\n", 10 * log10(after / before));
 	expect(fabs(10 * log10(after / before)) < 1.5, "and after an over the noise is still known");
 }
 
 static void the_control(void) {
-	expect(is("NR", "0"), "NR is 0 until it is set");
-	expect(set("NR", "11") < 0 && set("NR", "-1") < 0 && is("NR", "0"), "it is from 0 to 10");
-	expect(set("NR", "6") >= 0 && is("NR", "6"), "and is set");
+	expect(is("DNR", "0"), "DNR is 0 until it is set");
+	expect(set("DNR", "11") < 0 && set("DNR", "-1") < 0 && is("DNR", "0"), "it is from 0 to 10");
+	expect(set("DNR", "6") >= 0 && is("DNR", "6"), "and is set");
+}
+
+// the logbook has a control NR, the exchange sent. When the noise reduction was
+// NR too, the logbook's was refused, and with it LOGGER, so that SAVE did nothing
+static void beside_the_logbook(void) {
+	expect(logger_open() == 0 && logger_open_details() == 0 && control_get("LOGGER") != NULL,
+		"the logbook has all its controls beside the radio's");
+	expect(set("NR", "001") >= 0 && is("NR", "001") && is("DNR", "6"),
+		"and the exchange sent is not the noise reduction");
+	set("LOGGER", "WIPE");
+	expect(is("NR", "") && is("DNR", "6"), "nor is it wiped with the entry");
 }
 
 int main(void) {
@@ -263,6 +274,7 @@ int main(void) {
 
 	printf("noise reduction in the radio:\n");
 	the_control();
+	beside_the_logbook();
 	is_reduced_in("USB");
 	is_reduced_in("LSB");
 	is_reduced_in("CW");
