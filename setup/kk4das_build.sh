@@ -56,10 +56,13 @@ say() { echo "kk4das: $*"; }
 stop() { say "$*"; say "nothing was changed."; exit 1; }
 
 # the script itself may come down the pipe, so the answer is read from the
-# terminal
+# terminal. The question is put to the terminal by itself: bash gives read's
+# own to stderr, which is shut here to hide the fault when there is no
+# terminal. Until 29 December 2026 the question was hidden with it, and the
+# script seemed to hang
 is_agreed() {
 	local answer
-	read -r -p "kk4das: $1 [y/N] " answer 2> /dev/null < /dev/tty || return 1
+	{ printf 'kk4das: %s [y/N] ' "$1" > /dev/tty && read -r answer < /dev/tty; } 2> /dev/null || return 1
 	case "$answer" in [yY]*) return 0 ;; *) return 1 ;; esac
 }
 

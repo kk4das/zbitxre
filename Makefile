@@ -403,6 +403,8 @@ gui: $(GUI)
 CLUSTER_PARTS = clients/gtk/cluster_view.c clients/gtk/cluster_page.c \
 	clients/gtk/cluster_settings.c clients/gtk/spot_page.c \
 	clients/gtk/cluster_link.c clients/gtk/spots.c clients/gtk/countries.c
+# the cluster's file and QRZ's are written by it
+PRIVATE_FILE = clients/gtk/private_file.c
 # stations looked up on QRZ.com, by curl
 QRZ_PARTS = clients/gtk/qrz.c clients/gtk/qrz_answer.c clients/gtk/qrz_settings.c \
 	clients/gtk/qrz_ft8.c
@@ -413,13 +415,13 @@ REPORTER_HEADERS = $(REPORTER_PARTS:.c=.h)
 FREEDV_VIEW_PARTS = clients/gtk/freedv_view.c clients/gtk/freedv_calling.c
 GUI_PARTS = clients/gtk/knob.c clients/gtk/logbook_window.c clients/gtk/log_entry_page.c \
 	clients/gtk/keyboard.c clients/gtk/qso_call.c $(QRZ_PARTS) clients/gtk/qrz_page.c \
-	$(CLUSTER_PARTS) $(REPORTER_PARTS) $(FREEDV_VIEW_PARTS) clients/gtk/recordings_page.c clients/gtk/calibration_page.c wav_file.c \
+	$(CLUSTER_PARTS) $(PRIVATE_FILE) $(REPORTER_PARTS) $(FREEDV_VIEW_PARTS) clients/gtk/recordings_page.c clients/gtk/calibration_page.c wav_file.c \
 	wifi.c hw/gpio.c hw/board.c \
 	clients/remote/sha256.c
 
 $(GUI): clients/gtk/zbitx_gui.c $(GUI_PARTS) clients/gtk/knob.h \
 		clients/gtk/cluster_view.h clients/gtk/cluster_page.h clients/gtk/spot_page.h clients/gtk/cluster_settings.h clients/gtk/cluster_link.h \
-		clients/gtk/spots.h clients/gtk/countries.h clients/gtk/recordings_page.h clients/gtk/calibration_page.h wav_file.h \
+		clients/gtk/spots.h clients/gtk/countries.h $(PRIVATE_FILE:.c=.h) clients/gtk/recordings_page.h clients/gtk/calibration_page.h wav_file.h \
 		clients/gtk/logbook_window.h clients/gtk/log_entry_page.h clients/gtk/keyboard.h clients/gtk/qso_call.h $(QRZ_HEADERS) $(REPORTER_HEADERS) $(FREEDV_VIEW_PARTS:.c=.h) clients/gtk/qrz_page.h wifi.h hw/gpio.h hw/board.h \
 		clients/remote/sha256.h
 	$(CC) $(CFLAGS) -Iclients/gtk -Iclients/remote $$(pkg-config --cflags gtk+-3.0) -o $@ clients/gtk/zbitx_gui.c \
@@ -507,16 +509,18 @@ $(BUILD)/test_cluster_link: tests/test_cluster_link.c clients/gtk/cluster_link.c
 
 $(BUILD)/test_cluster_settings: tests/test_cluster_settings.c \
 		clients/gtk/cluster_settings.c clients/gtk/cluster_settings.h \
+		$(PRIVATE_FILE) $(PRIVATE_FILE:.c=.h) \
 		clients/gtk/cluster_link.h clients/gtk/spots.c clients/gtk/spots.h \
 		clients/gtk/countries.c clients/gtk/countries.h | $(BUILD)
 	$(CC) $(CFLAGS) -Iclients/gtk $$(pkg-config --cflags gio-2.0) -o $@ \
-		tests/test_cluster_settings.c clients/gtk/cluster_settings.c \
+		tests/test_cluster_settings.c clients/gtk/cluster_settings.c $(PRIVATE_FILE) \
 		clients/gtk/spots.c clients/gtk/countries.c $$(pkg-config --libs gio-2.0)
 
 # the time to the next try is a second here, and not the minute it is in use
-$(BUILD)/test_qrz: tests/test_qrz.c $(QRZ_PARTS) $(QRZ_HEADERS) | $(BUILD)
+$(BUILD)/test_qrz: tests/test_qrz.c $(QRZ_PARTS) $(QRZ_HEADERS) \
+		$(PRIVATE_FILE) $(PRIVATE_FILE:.c=.h) | $(BUILD)
 	$(CC) $(CFLAGS) -DRETRY_FIRST_S=1 -Iclients/gtk $$(pkg-config --cflags gio-2.0) -o $@ \
-		tests/test_qrz.c $(QRZ_PARTS) $$(pkg-config --libs gio-2.0)
+		tests/test_qrz.c $(QRZ_PARTS) $(PRIVATE_FILE) $$(pkg-config --libs gio-2.0)
 
 $(BUILD)/test_qso_call: tests/test_qso_call.c clients/gtk/qso_call.c clients/gtk/qso_call.h | $(BUILD)
 	$(CC) $(CFLAGS) -Iclients/gtk $$(pkg-config --cflags glib-2.0) -o $@ \
