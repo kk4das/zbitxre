@@ -4,8 +4,9 @@
 // modem_ssb.c — USB and LSB.
 //
 // The bins are demodulated as one sideband, and the audio goes to the
-// speaker. Which sideband is the receiver's mode, set by sdr_request(), so
-// the two modes are one function.
+// speaker, with the hiss turned down if NR is over 0; radio.c has NR. Which
+// sideband is the receiver's mode, set by sdr_request(), so the two modes are
+// one function.
 //
 // To transmit, the microphone's samples are what is sent, at the level
 // zbitxv2's tx_process() took them at. The core makes one sideband of them.
@@ -57,6 +58,7 @@ static int is_over_new = 1;
 static void rx_ssb(complex float *bins) {
 	is_over_new = 1;
 	demod_ssb(bins, baseband_output);
+	reduce_noise(baseband_output);
 	speaker_play(baseband_output, MAX_BINS/2);
 }
 

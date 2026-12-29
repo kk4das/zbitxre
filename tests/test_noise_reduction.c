@@ -334,6 +334,23 @@ static void check_edges(void) {
 	expect(is_sane, "the loudest there can be does not go round");
 }
 
+// CW with break-in: the radio sends for a moment, and listens again
+static void check_gap(void) {
+	double sum = 0;
+	int i;
+
+	run(hiss, 6);
+	noise_reduction_after_a_gap();
+	for (i = 0; i < SAMPLES; i++)
+		out[i] = (int32_t)hiss[i];
+	for (i = 0; i < 20 * BLOCK; i += BLOCK)
+		noise_reduction_block(out + i, GAIN);
+	for (i = 7 * BLOCK; i < 20 * BLOCK; i++)
+		sum += (double)out[i] * out[i];
+	expect(fabs(db(power(hiss, 4 * BLOCK, 17 * BLOCK) / (sum / (13 * BLOCK))) - 11) < 1.5,
+		"after a transmission the noise is still known");
+}
+
 static void check_time(void) {
 	struct timespec from;
 	struct timespec to;
@@ -404,6 +421,7 @@ int main(int argc, char **argv) {
 	check_cw();
 	check_agc();
 	check_edges();
+	check_gap();
 	check_time();
 	if (checks_failed) {
 		printf("%d checks failed\n", checks_failed);

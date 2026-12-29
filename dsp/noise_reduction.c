@@ -62,8 +62,10 @@
 //
 // noise_reduction_open() once, before the sound starts. The amount may be set
 // by any thread. The rest is the audio thread's: a block is 1024 samples at
-// 96000 a second, changed where they are, and noise_reduction_restart()
-// forgets the noise, as when the radio has transmitted. The sound comes out
+// 96000 a second, changed where they are. noise_reduction_restart() forgets
+// everything, and noise_reduction_after_a_gap(), for when the radio has
+// transmitted, forgets the sound but not the noise: between the words of CW
+// there is no time to learn it again. The sound comes out
 // three blocks late, 32 ms. Nothing above 5.2 kHz is kept; the receiver's
 // passband ends at 5.
 
@@ -122,6 +124,7 @@ static float made[STRETCH];
 static float gains[BLOCKS];
 static struct bin noise_bins[STRETCH / 2];
 static int stretches;
+static int blocks_heard;
 
 int noise_reduction_open(void) {
 	int i;
@@ -144,10 +147,15 @@ void noise_reduction_set(int wanted) {
 	atomic_store(&amount_wanted, wanted);
 }
 
-void noise_reduction_restart(void) {
+void noise_reduction_after_a_gap(void) {
 	memset(heard, 0, sizeof(heard));
 	memset(made, 0, sizeof(made));
 	memset(gains, 0, sizeof(gains));
+	blocks_heard = 0;
+}
+
+void noise_reduction_restart(void) {
+	noise_reduction_after_a_gap();
 	memset(noise_bins, 0, sizeof(noise_bins));
 	stretches = 0;
 }
@@ -155,7 +163,10 @@ void noise_reduction_restart(void) {
 static void follow_the_noise(struct bin *b, float power, float around) {
 	float likely;
 
-	// until there has been a whole stretch there is nothing to go by
+	// a stretch with silence in it says nothing of the noise, but the first
+	// ones are all there is to go by
+	if (blocks_heard < BLOCKS && stretches >= BLOCKS)
+		return;
 	if (stretches < BLOCKS) {
 		b->noise = power;
 		b->quietest = around;
@@ -264,7 +275,8 @@ static void reduce(float least) {
 	// the four stretches over each sample, faded twice, add up to two
 	for (i = 0; i < STRETCH; i++)
 		made[i] += crealf(samples[i]) * fade[i] / STRETCH;
-	stretches++;
+	if (blocks_heard == BLOCKS || stretches < BLOCKS)
+		stretches++;
 	if (stretches == BLOCKS + LULL_STRETCHES * 2)
 		stretches = BLOCKS + LULL_STRETCHES;
 }
@@ -288,6 +300,8 @@ void noise_reduction_block(int32_t *samples, double agc_gain) {
 	memmove(gains, gains + 1, (BLOCKS - 1) * sizeof(*gains));
 	// a block the AGC made silent has nothing to take the gain off
 	gains[BLOCKS - 1] = (float)agc_gain;
+	if (blocks_heard < BLOCKS)
+		blocks_heard++;
 	for (i = 0; i < BLOCK; i++) {
 		heard[STRETCH - BLOCK + i] = 0;
 		if (agc_gain > 0)

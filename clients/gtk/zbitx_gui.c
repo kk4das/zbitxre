@@ -1265,6 +1265,9 @@ static int is_row_shown(const struct row *r) {
 	// October 2026, "BW is not required on VOIP"
 	if (!strcmp(r->control, "BW"))
 		return !strcmp(mode_group(), "VOICE") || !strcmp(mode_group(), "CW");
+	// the noise is reduced only where it is listened to; radio.c says so
+	if (!strcmp(r->control, "NR"))
+		return !strcmp(mode_group(), "VOICE") || !strcmp(mode_group(), "CW");
 	// VOIP has no transmitter: its TX and RX are VOIP_TX's
 	if (!strcmp(r->control, "TX"))
 		return strcmp(mode_group(), MESSAGES_GROUP) != 0
@@ -5352,7 +5355,7 @@ static int is_in_list(const struct known *k) {
 // own, of which only the mode in use's are shown, and after them the rest
 // of the radio's own. The order of CW's is the author's: what is touched
 // often is at the top, BW, the speed and the pitch, and what is set once
-// and left is under it
+// and left is under it. NR, which is turned while listening, goes with BW
 static void make_list(void) {
 	static const char *const first_in_cw[] = {
 		"WPM", "PITCH", "SIDETONE", "CW_DELAY", "CW_INPUT", NULL,
@@ -5368,6 +5371,9 @@ static void make_list(void) {
 	for (p = top_places; p->control != NULL; p++)
 		add_row(p->control, ON_TOP);
 	add_row("BW", IN_LIST);
+	k = find_known("NR");
+	if (k != NULL && is_in_list(k))
+		add_row(k->name, IN_LIST);
 	for (i = 0; first_in_cw[i] != NULL; i++) {
 		k = find_known(first_in_cw[i]);
 		if (k != NULL && is_in_list(k))

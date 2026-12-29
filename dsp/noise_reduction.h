@@ -12,4 +12,5 @@
 int noise_reduction_open(void);
 void noise_reduction_set(int amount);
 void noise_reduction_restart(void);
+void noise_reduction_after_a_gap(void);
 void noise_reduction_block(int32_t *samples, double agc_gain);

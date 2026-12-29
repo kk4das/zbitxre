@@ -114,6 +114,7 @@
 #include <time.h>
 
 #include "sdr.h"
+#include "noise_reduction.h"
 #include "control.h"
 #include "radio_clock.h"
 #include "modem.h"
@@ -465,6 +466,18 @@ static int apply_drive(struct control *c, const char *value, char *why, int room
 	return 0;
 }
 
+// the hiss under a voice or CW turned down, asked for by KK4DAS on 29
+// December 2026; dsp/noise_reduction.c says how. It is one control for all the
+// modes that are listened to, USB, LSB, AM, CW and CWR, and does nothing in
+// the others
+static int apply_noise_reduction(struct control *c, const char *value, char *why, int room) {
+	(void)c;
+	(void)why;
+	(void)room;
+	noise_reduction_set(atoi(value));
+	return 0;
+}
+
 static int apply_agc(struct control *c, const char *value, char *why, int room) {
 	(void)c;
 	(void)why;
@@ -573,6 +586,12 @@ static struct control agc = {
 	.value = STARTING_AGC, .apply = apply_agc,
 };
 
+static struct control noise_reduction = {
+	.group = "RADIO", .name = "NR", .kind = CONTROL_NUMBER,
+	.min = 0, .max = NOISE_REDUCTION_MOST, .step = 1,
+	.value = "0", .apply = apply_noise_reduction,
+};
+
 static struct control my_callsign = {
 	.group = "STATION", .name = "MYCALLSIGN", .kind = CONTROL_TEXT,
 };
@@ -657,6 +676,7 @@ int radio_open(void) {
 			|| control_register(&mode) < 0 || control_register(&audio) < 0
 			|| control_register(&if_gain) < 0 || control_register(&drive) < 0
 			|| control_register(&mic) < 0 || control_register(&agc) < 0
+			|| control_register(&noise_reduction) < 0
 			|| control_register(&tx) < 0 || control_register(&my_callsign) < 0
 			|| control_register(&my_grid) < 0 || control_register(&clock_control) < 0
 			|| control_register(&time_set) < 0 || control_register(&power) < 0
