@@ -1211,6 +1211,8 @@ static const char *row_control(const struct row *r) {
 static const char *label_of(const char *control) {
 	if (!strcmp(control, "AUDIO"))
 		return "VOL";
+	if (!strcmp(control, "COMP"))
+		return "COMPRESSION";
 	return control;
 }
 
