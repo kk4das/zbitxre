@@ -203,6 +203,7 @@
 #include "recorder.h"
 #include "crystal_check.h"
 #include "noise_reduction.h"
+#include "noise_blanker.h"
 #include "kiss_fft.h"
 
 static int center_bin = 512;
@@ -1142,7 +1143,12 @@ static void sound_process(
 	if (atomic_exchange(&rx_process_restart, 0)){
 		fft_reset_m_bins();
 		noise_reduction_after_a_gap();
+		noise_blanker_restart();
 	}
+	// the clicks go before anything is worked out from the samples, so
+	// that the AGC, the S meter, the spectrum and every modem are without
+	// them. The crystal is still checked from what the card gave
+	noise_blanker_block(input_rx);
 	rx_linear(input_rx, input_mic, output_speaker, output_tx, n_samples);
 	atomic_store(&s_meter, calculate_s_meter());
 }
