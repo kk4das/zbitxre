@@ -97,7 +97,7 @@ HOST_TESTS  = $(BUILD)/test_si5351_math $(BUILD)/test_am $(BUILD)/test_link \
 	$(BUILD)/test_rade_text $(BUILD)/test_rade_codec $(BUILD)/test_rade $(BUILD)/test_jtty \
 	$(BUILD)/test_countries $(BUILD)/test_spots \
 	$(BUILD)/test_wav_file $(BUILD)/test_recorder $(BUILD)/test_speech_compressor \
-	$(BUILD)/test_comp
+	$(BUILD)/test_comp $(BUILD)/test_noise_reduction
 # the link to a DX cluster is the window's, and is GLib's sockets. A radio
 # without GLib's headers has no window to build, and goes without this test
 GLIB_TESTS := $(shell pkg-config --exists gio-2.0 2>/dev/null && echo \
@@ -154,6 +154,7 @@ check: $(HOST_TESTS) $(GLIB_TESTS) data/cw.mc data/jtty.mc
 	$(BUILD)/test_recorder
 	$(BUILD)/test_recorder zbitx
 	$(BUILD)/test_speech_compressor
+	$(BUILD)/test_noise_reduction
 	$(BUILD)/test_comp
 	$(BUILD)/test_crystal_check
 	$(BUILD)/test_crystal_control
@@ -447,6 +448,11 @@ $(BUILD)/test_rtp_microphone: tests/test_rtp_microphone.c rtp_microphone.c rtp_m
 $(BUILD)/test_speech_compressor: tests/test_speech_compressor.c dsp/speech_compressor.c \
 		dsp/speech_compressor.h dsp/filter.c dsp/sdr.h wav_file.c wav_file.h $(KISS_FFT) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ tests/test_speech_compressor.c dsp/speech_compressor.c dsp/filter.c \
+		wav_file.c $(KISS_FFT) -lm
+
+$(BUILD)/test_noise_reduction: tests/test_noise_reduction.c dsp/noise_reduction.c \
+		dsp/noise_reduction.h dsp/filter.c dsp/sdr.h wav_file.c wav_file.h $(KISS_FFT) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ tests/test_noise_reduction.c dsp/noise_reduction.c dsp/filter.c \
 		wav_file.c $(KISS_FFT) -lm
 
 $(BUILD)/test_wav_file: tests/test_wav_file.c wav_file.c wav_file.h | $(BUILD)
