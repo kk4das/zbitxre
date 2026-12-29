@@ -97,7 +97,8 @@ HOST_TESTS  = $(BUILD)/test_si5351_math $(BUILD)/test_am $(BUILD)/test_link \
 	$(BUILD)/test_rade_text $(BUILD)/test_rade_codec $(BUILD)/test_rade $(BUILD)/test_jtty \
 	$(BUILD)/test_countries $(BUILD)/test_spots \
 	$(BUILD)/test_wav_file $(BUILD)/test_recorder $(BUILD)/test_speech_compressor \
-	$(BUILD)/test_comp $(BUILD)/test_noise_reduction $(BUILD)/test_nr
+	$(BUILD)/test_comp $(BUILD)/test_noise_reduction $(BUILD)/test_nr \
+	$(BUILD)/test_noise_blanker
 # the link to a DX cluster is the window's, and is GLib's sockets. A radio
 # without GLib's headers has no window to build, and goes without this test
 GLIB_TESTS := $(shell pkg-config --exists gio-2.0 2>/dev/null && echo \
@@ -155,6 +156,7 @@ check: $(HOST_TESTS) $(GLIB_TESTS) data/cw.mc data/jtty.mc
 	$(BUILD)/test_recorder zbitx
 	$(BUILD)/test_speech_compressor
 	$(BUILD)/test_noise_reduction
+	$(BUILD)/test_noise_blanker
 	$(BUILD)/test_comp
 	$(BUILD)/test_nr
 	$(BUILD)/test_crystal_check
@@ -469,6 +471,11 @@ $(BUILD)/test_comp: tests/test_comp.c $(SDR_SOURCES) $(STAND_INS) $(DSP_HEADERS)
 		$(HW_HEADERS) | $(BUILD)
 	$(CC) $(CFLAGS) -Itools -o $@ tests/test_comp.c $(filter-out tools/sdr.c,$(SDR_SOURCES)) \
 		$(STAND_INS) hw/panel.c hw/swr_bridge.c $(LINK) -lpthread -lm -lsqlite3
+
+# the noise blanker is not in the radio yet: only its test is built
+$(BUILD)/test_noise_blanker: tests/test_noise_blanker.c dsp/noise_blanker.c \
+		dsp/noise_blanker.h dsp/sdr.h $(KISS_FFT) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ tests/test_noise_blanker.c dsp/noise_blanker.c $(KISS_FFT) -lm
 
 $(BUILD)/test_nr: tests/test_nr.c $(SDR_SOURCES) $(STAND_INS) $(DSP_HEADERS) \
 		$(HW_HEADERS) | $(BUILD)
