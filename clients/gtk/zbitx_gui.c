@@ -1811,11 +1811,14 @@ static void show_values(void) {
 	cluster_view_radio_changed();
 }
 
+// the radio tells a window what others change and not what it changed itself, so
+// FreeDV Reporter is told here of what is chosen in this one: the mode, and TX
 static void send_line(const char *name, const char *value) {
 	char line[LINE_MAX_LENGTH];
 
 	if (writer == NULL)
 		return;
+	reporter_took(name, value);
 	snprintf(line, sizeof(line), "%.*s %.*s\n", CONTROL_NAME_MAX - 1, name,
 		CONTROL_VALUE_MAX - 1, value);
 	g_output_stream_write_all(writer, line, strlen(line), NULL, NULL, NULL);
@@ -1886,6 +1889,7 @@ static void send_frequency(void) {
 	if (k != NULL)
 		snprintf(k->value, CONTROL_VALUE_MAX, "%s", text);
 	send_line("FREQ", text);
+	reporter_tuned(dial_hz);
 }
 
 // STEP in Hz: 10H is 10, 1K is 1000
@@ -2500,6 +2504,9 @@ static void handle_line(const char *name, char *value) {
 		take_start_of_minute();
 	if (!strcmp(name, "ERROR")) {
 		recorder_refused(value);
+		// the reporter was told of TX when it was asked for
+		if (!strncmp(value, "TX ", strlen("TX ")))
+			reporter_took("TX", "OFF");
 		if (!strncmp(value, CALIBRATION_DO_CONTROL " ", strlen(CALIBRATION_DO_CONTROL " ")))
 			calibration_page_refused(value + strlen(CALIBRATION_DO_CONTROL " "));
 		show_status(value);
