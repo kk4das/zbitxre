@@ -50,9 +50,23 @@ install his first, from [his page](https://my.sbitx.net/upgrade).
 
 ### On a zBitx
 
-One zBitx owner has built and run the release before this one, and says that it
-works. **COMPRESSION, NR, NB and FREQ CAL have not been tried on a zBitx.** If you
-try them, please say how it went, good or bad.
+One zBitx owner has tried most of what is new in this build, and reported on 30
+December 2026:
+
+- **FreeDV Reporter** works.
+- **NR** works really well. A setting of 2 or 3 seemed best, and the sound did not
+  break up.
+- **NB** works, but there was no bad noise there to try it on.
+- **COMPRESSION** works well, up to about 5.
+- **FREQ CAL** ran, against another transceiver into a dummy load and not against WWV
+  or CHU, so how exact it is on a zBitx is not known.
+- **The voice clip** played no sound. Why is not known yet. If yours is silent, hold
+  the PTT all the while CLIP REC records: some microphones are live only then, and the
+  radio does not transmit.
+
+If you try them too, please say how it went, good or bad.
+
+What to know on a zBitx:
 
 - What is new is in the **window**, on a monitor or a remote desktop. The front
   panel looks and works as it did, and does not have COMPRESSION, NR or NB. What
@@ -102,14 +116,15 @@ settings and the calibration from before is kept in
 - **Your frequency.** If your `hw_settings.ini` has a `[tcxo] cal`, this build
   uses it, and your frequency may move a little. Compare it with WWV.
 - **Your microphone.** If CLIP REC records only hiss, your microphone's
-  amplifier may have power only while transmitting. Holding the PTT does not
-  help, because the radio stays in receive while it records.
+  amplifier may have power only while transmitting, as KK4DAS's did. Holding the
+  PTT does not help then, because the radio stays in receive while it records. It
+  does help with a microphone that is itself live only with the PTT held.
 - **Your first clip.** Send it into a dummy load.
 - **COMPRESSION.** Set MIC first, then try 3 to 6, into a dummy load. The peaks may
   read lower on the power meter than with it at 0. The transmitter runs warmer, and
   the noise of the room comes up with your voice.
-- **NR.** Try 6. At 10 a weak voice can sound hollow. Set it to 0 if a program on a
-  computer decodes signals from the radio's sound.
+- **NR.** Try 6, or 2 or 3 on a zBitx. At 10 a weak voice can sound hollow. Set it to 0
+  if a program on a computer decodes signals from the radio's sound.
 - **NB.** Turn it on for clicks, and off again if it makes no difference. If a very
   strong signal sounds rough, turn it off.
 - **FREQ CAL.** Let the radio warm up for half an hour, and test two or three times
@@ -139,3 +154,5 @@ RADE2 stations off tune have been held. RADE1 has not been tried in a contact.
 COMPRESSION has been used on the air, where a listener liked 6 better than none.
 NR is left on at 6. NB sounds good, but whether it has met real clicks is not
 known; it has been tested on made-up ones. FREQ CAL has set the crystal from WWV.
+
+What has been tried on a zBitx is [above](#on-a-zbitx).
