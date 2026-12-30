@@ -48,8 +48,8 @@ the rest are in the list on the right.
 | **IF** | 0–100, step 1 | 60 | Yes | The gain of the sound card's input, where the second IF comes in. |
 | **DRIVE** | 0–100, step 1 | 40 | Yes | The transmitter's drive. The radio scales it for the band in use. |
 | **AGC** | OFF / SLOW / MED / FAST | SLOW | Yes | How fast the receiver's gain follows the signal. |
-| **DNR** | 0–10, step 1 | 0 | Yes | The noise reduction, NR in the window, which turns the hiss down under a voice or CW, and 0 for off. Higher is stronger. It works in USB, LSB, AM, CW and CWR, and the window shows it there, in the list. It does nothing in the other modes, though the zBitx's panel and the web page show it in all of them. |
-| **NB** | OFF / ON | OFF | Yes | The noise blanker, which takes clicks, as from ignition, out of what is received. It works in every mode, before the receiver. |
+| **DNR** | 0–10, step 1 | 0 | Yes | The noise reduction, NR in the window, which turns the hiss down under a voice or CW, and 0 for off. Higher is stronger. It works in USB, LSB, AM, CW and CWR, and the window shows it there, in the list. It does nothing in the other modes, though the web page shows it in all of them. The zBitx's panel does not have it. |
+| **NB** | OFF / ON | OFF | Yes | The noise blanker, which takes clicks, as from ignition, out of what is received. It works in every mode, before the receiver. The zBitx's panel does not have it. |
 | **TX** | OFF / ON | OFF | No | Whether the radio is transmitting. It is not a row of the list: in the voice modes, RADE and 2TONE it is worked by the TX and RX buttons on the bottom row, and by the microphone's PTT. VOIP, which never transmits, refuses it. The radio goes back to receive by itself after two minutes of continuous transmission. |
 
 Beside them on the top row are **STEP** and **VFO**, which belong to the
@@ -69,7 +69,7 @@ The group VOICE. Shown in USB, LSB and AM.
 |---|---|---|---|---|
 | **MIC** | 0–100, step 1 | 40 | Yes | The gain of the microphone input. It sits on the bottom row, beside TX and RX, and is also shown there in RADE1, RADE2 and VOIP. |
 | **BW_VOICE** (BW) | 300–3000 Hz, step 50 | 2200 | Yes | The width of the receiver's passband in the voice modes. The low edge stays at 300 Hz and this moves the high edge. AM, 2TONE and VOIP use the same bandwidth. |
-| **COMP** (COMPRESSION) | 0–10, step 1 | 0 | Yes | The speech compressor, for USB and LSB, and 0 for off. Higher is stronger. From 1 up, the peaks of the speech are held at the level of 2TONE's. The window does not show it in AM, where it does nothing; the zBitx's panel does. |
+| **COMP** (COMPRESSION) | 0–10, step 1 | 0 | Yes | The speech compressor, for USB and LSB, and 0 for off. Higher is stronger. From 1 up, the peaks of the speech are held at the level of 2TONE's. The window does not show it in AM, where it does nothing. The zBitx's panel does not have it. |
 
 The bottom row also has the TX and RX buttons, which set **TX** ON and OFF.
 

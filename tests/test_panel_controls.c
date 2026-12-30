@@ -331,6 +331,27 @@ static void check_many_controls(void) {
 		"thirty more controls take several frames, and every value still follows the last");
 }
 
+// one of those the panel is not told of. CW_TEXT, after it, is numbered as if
+// it were not there
+static struct control nb = {
+	.group = "RADIO", .name = "NB", .kind = CONTROL_CHOICE,
+	.choices = "OFF/ON", .value = "OFF",
+};
+
+static void check_one_it_is_not_told_of(void) {
+	control_register(&nb);
+	forget_what_was_taken();
+	panel_controls_describe();
+	turns(4 * TURNS_TO_SAY_ALL);
+	expect(ends_seen == 1 && description_of("NB") == NULL
+		&& took_count == 4 + MANY_CONTROLS, "it is not told of NB, nor of its value");
+	forget_what_was_taken();
+	control_update("NB", "ON");
+	panel_controls_changed(&nb);
+	turns(2);
+	expect(took_count == 0, "nor that NB has changed");
+}
+
 int main(void) {
 	control_register(&freq);
 	control_register(&audio);
@@ -343,6 +364,7 @@ int main(void) {
 	check_a_text_from_the_panel();
 	check_a_lost_frame();
 	check_many_controls();
+	check_one_it_is_not_told_of();
 	check_a_text_for_an_action();
 
 	if (checks_failed > 0) {
