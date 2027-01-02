@@ -59,7 +59,8 @@
 // those of them that are empty, as qrz_answer.c has it. It is dropped if CALL is
 // another by the time it comes, or the entry was saved or wiped.
 //
-// QRZ, on the title's bar, opens the page the login there is typed on, qrz_page.c.
+// SETUP, on the title's bar, opens the page the login there is typed on,
+// qrz_page.c, and the key for HamQTH.com.
 //
 // A tap on a field brings the window's own keyboard up where the list was,
 // under the fields, so that it never covers what is typed, and the field is
@@ -1074,7 +1075,7 @@ static GtkWidget *label_new(const char *text, const char *class) {
 	return label;
 }
 
-// the title, what the radio says, and EDIT, QRZ, ADIF and CLOSE
+// the title, what the radio says, and EDIT, SETUP, ADIF and CLOSE
 static GtkWidget *create_bar(void) {
 	GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, px(4));
 
@@ -1088,7 +1089,7 @@ static GtkWidget *create_bar(void) {
 		G_CALLBACK(on_close_pressed), NULL), FALSE, FALSE, 0);
 	gtk_box_pack_end(GTK_BOX(bar), button_new("ADIF", "log-button",
 		G_CALLBACK(on_adif_pressed), NULL), FALSE, FALSE, 0);
-	gtk_box_pack_end(GTK_BOX(bar), button_new("QRZ", "log-button",
+	gtk_box_pack_end(GTK_BOX(bar), button_new("SETUP", "log-button",
 		G_CALLBACK(on_qrz_pressed), NULL), FALSE, FALSE, 0);
 	edit_tick = gtk_check_button_new_with_label("EDIT");
 	set_class(edit_tick, "log-tick", 1);

@@ -409,8 +409,8 @@ added, it keeps a copy of it, `~/zbitxre/data/sbitx.db.before-details`.
 
 The GTK client can fill in the details from QRZ.com. It needs an account
 there; without a subscription QRZ leaves some of the details out. Press
-**QRZ** at the top of the logbook, type your user name and password, and
-press **SAVE AND TEST**, which looks up your own callsign to see that the
+**SETUP** at the top of the logbook, type your user name and password, and
+press **SAVE AND TEST** beside them, which looks up your own callsign to see that the
 login is good. The password is dots; tick **SHOW** to see it as you type. A
 password already saved is never shown. **FORGET** deletes the login.
 
@@ -430,6 +430,13 @@ password already saved is never shown. **FORGET** deletes the login.
 The password is kept on the computer the GTK client runs on, in
 `~/.config/zbitx/qrz.ini`, as plain text that only your account there can
 read. It is sent to QRZ and to nobody else, not even to the radio.
+
+The same page has a box for a key from [HamQTH.com](https://www.hamqth.com),
+a callbook that is free to all who register. Make the key in your account
+there, under **Apps and API keys**, copy it, and press **PASTE** and then
+**SAVE AND TEST**. So far the key can only be tried on this page; LOOKUP and
+FT8 still ask QRZ alone. It is kept as the password is, in
+`~/.config/zbitx/hamqth.ini`.
 
 ### On the front panel
 

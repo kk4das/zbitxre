@@ -273,7 +273,8 @@ the voice. They are on the LOG screen, not in the main list, and are never
 kept: they are cleared when the entry is saved. FT8 logs its contacts by
 itself. Those that begin with LOG_ are in the GTK client only, where they are
 named without it: GRID, STATE, QTH, NAME, COMMENT and EDIT. The login for
-QRZ.com is not a control, and the radio never has it; see chapter 2.
+QRZ.com and the key for HamQTH.com are not controls, and the radio never has
+them; see chapter 2.
 
 | Control | Values | Starts at | Kept | What it does |
 |---|---|---|---|---|

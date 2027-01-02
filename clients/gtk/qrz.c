@@ -247,11 +247,11 @@ static void ask(struct asked *asked) {
 
 	memset(&none, 0, sizeof(none));
 	if (!qrz_has_login()) {
-		finish(asked, QRZ_NO_LOGIN, &none, "there is no QRZ login; touch QRZ to give one");
+		finish(asked, QRZ_NO_LOGIN, &none, "no QRZ login; touch SETUP to give one");
 		return;
 	}
 	if (is_login_refused) {
-		finish(asked, QRZ_REFUSED, &none, "QRZ refused the login; touch QRZ to change it");
+		finish(asked, QRZ_REFUSED, &none, "QRZ refused the login; touch SETUP to change it");
 		return;
 	}
 	curl = g_subprocess_newv(command, G_SUBPROCESS_FLAGS_STDIN_PIPE

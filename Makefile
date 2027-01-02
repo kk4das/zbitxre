@@ -102,7 +102,7 @@ HOST_TESTS  = $(BUILD)/test_si5351_math $(BUILD)/test_am $(BUILD)/test_link \
 # the link to a DX cluster is the window's, and is GLib's sockets. A radio
 # without GLib's headers has no window to build, and goes without this test
 GLIB_TESTS := $(shell pkg-config --exists gio-2.0 2>/dev/null && echo \
-	$(BUILD)/test_cluster_link $(BUILD)/test_cluster_settings $(BUILD)/test_qrz \
+	$(BUILD)/test_cluster_link $(BUILD)/test_cluster_settings $(BUILD)/test_qrz $(BUILD)/test_hamqth \
 	$(BUILD)/test_reporter $(BUILD)/test_freedv_stations $(BUILD)/test_qso_call)
 RADIO_TESTS = $(BUILD)/test_si5351 $(BUILD)/test_board $(BUILD)/test_audio \
 	$(BUILD)/test_panel
@@ -409,12 +409,15 @@ PRIVATE_FILE = clients/gtk/private_file.c
 QRZ_PARTS = clients/gtk/qrz.c clients/gtk/qrz_answer.c clients/gtk/qrz_settings.c \
 	clients/gtk/qrz_ft8.c
 QRZ_HEADERS = $(QRZ_PARTS:.c=.h)
+# and on HamQTH.com; the form of an answer is QRZ's
+HAMQTH_PARTS = clients/gtk/hamqth.c clients/gtk/hamqth_answer.c
+HAMQTH_HEADERS = $(HAMQTH_PARTS:.c=.h)
 # the station on FreeDV Reporter
 REPORTER_PARTS = clients/gtk/reporter.c clients/gtk/reporter_link.c clients/gtk/freedv_stations.c
 REPORTER_HEADERS = $(REPORTER_PARTS:.c=.h)
 FREEDV_VIEW_PARTS = clients/gtk/freedv_view.c clients/gtk/freedv_calling.c
 GUI_PARTS = clients/gtk/knob.c clients/gtk/logbook_window.c clients/gtk/log_entry_page.c \
-	clients/gtk/keyboard.c clients/gtk/qso_call.c $(QRZ_PARTS) clients/gtk/qrz_page.c \
+	clients/gtk/keyboard.c clients/gtk/qso_call.c $(QRZ_PARTS) $(HAMQTH_PARTS) clients/gtk/qrz_page.c \
 	$(CLUSTER_PARTS) $(PRIVATE_FILE) $(REPORTER_PARTS) $(FREEDV_VIEW_PARTS) clients/gtk/recordings_page.c clients/gtk/calibration_page.c wav_file.c \
 	wifi.c hw/gpio.c hw/board.c \
 	clients/remote/sha256.c
@@ -422,7 +425,7 @@ GUI_PARTS = clients/gtk/knob.c clients/gtk/logbook_window.c clients/gtk/log_entr
 $(GUI): clients/gtk/zbitx_gui.c $(GUI_PARTS) clients/gtk/knob.h \
 		clients/gtk/cluster_view.h clients/gtk/cluster_page.h clients/gtk/spot_page.h clients/gtk/cluster_settings.h clients/gtk/cluster_link.h \
 		clients/gtk/spots.h clients/gtk/countries.h $(PRIVATE_FILE:.c=.h) clients/gtk/recordings_page.h clients/gtk/calibration_page.h wav_file.h \
-		clients/gtk/logbook_window.h clients/gtk/log_entry_page.h clients/gtk/keyboard.h clients/gtk/qso_call.h $(QRZ_HEADERS) $(REPORTER_HEADERS) $(FREEDV_VIEW_PARTS:.c=.h) clients/gtk/qrz_page.h wifi.h hw/gpio.h hw/board.h \
+		clients/gtk/logbook_window.h clients/gtk/log_entry_page.h clients/gtk/keyboard.h clients/gtk/qso_call.h $(QRZ_HEADERS) $(HAMQTH_HEADERS) $(REPORTER_HEADERS) $(FREEDV_VIEW_PARTS:.c=.h) clients/gtk/qrz_page.h wifi.h hw/gpio.h hw/board.h \
 		clients/remote/sha256.h
 	$(CC) $(CFLAGS) -Iclients/gtk -Iclients/remote $$(pkg-config --cflags gtk+-3.0) -o $@ clients/gtk/zbitx_gui.c \
 		$(GUI_PARTS) $$(pkg-config --libs gtk+-3.0) -lpthread -lm
@@ -521,6 +524,13 @@ $(BUILD)/test_qrz: tests/test_qrz.c $(QRZ_PARTS) $(QRZ_HEADERS) \
 		$(PRIVATE_FILE) $(PRIVATE_FILE:.c=.h) | $(BUILD)
 	$(CC) $(CFLAGS) -DRETRY_FIRST_S=1 -Iclients/gtk $$(pkg-config --cflags gio-2.0) -o $@ \
 		tests/test_qrz.c $(QRZ_PARTS) $(PRIVATE_FILE) $$(pkg-config --libs gio-2.0)
+
+$(BUILD)/test_hamqth: tests/test_hamqth.c $(HAMQTH_PARTS) $(HAMQTH_HEADERS) \
+		clients/gtk/qrz_answer.c clients/gtk/qrz_answer.h clients/gtk/qrz.h \
+		$(PRIVATE_FILE) $(PRIVATE_FILE:.c=.h) | $(BUILD)
+	$(CC) $(CFLAGS) -Iclients/gtk $$(pkg-config --cflags gio-2.0) -o $@ \
+		tests/test_hamqth.c $(HAMQTH_PARTS) clients/gtk/qrz_answer.c $(PRIVATE_FILE) \
+		$$(pkg-config --libs gio-2.0)
 
 $(BUILD)/test_qso_call: tests/test_qso_call.c clients/gtk/qso_call.c clients/gtk/qso_call.h | $(BUILD)
 	$(CC) $(CFLAGS) -Iclients/gtk $$(pkg-config --cflags glib-2.0) -o $@ \

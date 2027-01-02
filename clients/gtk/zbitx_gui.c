@@ -289,7 +289,8 @@
 //
 // The window, and not the radio, looks stations up on QRZ.com, qrz.c, with the
 // owner's login there: for the logbook when it is asked to, and by itself for
-// what FT8 has logged, qrz_ft8.c.
+// what FT8 has logged, qrz_ft8.c. The key for HamQTH.com, hamqth.c, is the window's
+// too; it is only tried on the page it is given on so far.
 //
 // The window running on the radio's own screen can put the station on FreeDV
 // Reporter in RADE1 and RADE2, reporter.c. FREEDV_REPORTER in CONNECTIONS is its
@@ -533,6 +534,7 @@
 #include "spot_page.h"
 #include "recordings_page.h"
 #include "calibration_page.h"
+#include "hamqth.h"
 #include "qrz.h"
 #include "qrz_ft8.h"
 #include "qso_call.h"
@@ -548,6 +550,7 @@
 #define CHALLENGE_ROOM 72
 #define KEY_FOLDER_MODE 0700
 #define QRZ_FILE "qrz.ini"
+#define HAMQTH_FILE "hamqth.ini"
 #define DETAILS_CONTROL "LOG_GRID"
 #define KEY_FILE_MODE 0600
 #define PATH_ROOM 512
@@ -6079,6 +6082,13 @@ static void begin_qrz(void) {
 	g_free(path);
 }
 
+static void begin_hamqth(void) {
+	char *path = g_build_filename(g_get_user_config_dir(), "zbitx", HAMQTH_FILE, NULL);
+
+	hamqth_begin(path);
+	g_free(path);
+}
+
 static void begin_reporter(void) {
 	char *path = g_build_filename(g_get_user_config_dir(), "zbitx", REPORTER_FILE, NULL);
 
@@ -6129,6 +6139,7 @@ int main(int argc, char **argv) {
 	show_values();
 	cluster_view_begin();
 	begin_qrz();
+	begin_hamqth();
 	begin_reporter();
 
 	g_timeout_add(CLOCK_SHOWN_EVERY_MS, show_clock, NULL);

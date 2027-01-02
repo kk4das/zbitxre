@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// qrz_page.h — the page the login at QRZ.com is typed on. See qrz_page.c.
+// qrz_page.h — the page the login at QRZ.com and the key for HamQTH.com are typed
+// on. See qrz_page.c.
 
 #pragma once
 
